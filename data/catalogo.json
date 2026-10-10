@@ -1,0 +1,31 @@
+{
+  "negocio": {
+    "nombre": "Carpintería El Roble Dorado",
+    "descripcion": "Taller ficticio de muebles de madera hechos a medida.",
+    "direccion": "Calle de los Artesanos 123, Ciudad Ejemplo",
+    "telefono": "+00 555 0100",
+    "horario": "Lunes a viernes de 8:00 a 18:00, sábados de 9:00 a 13:00",
+    "moneda": "USD",
+    "politicas": [
+      "Se pide un anticipo del 50% para iniciar cualquier trabajo.",
+      "La garantía es de 12 meses contra defectos de fabricación.",
+      "La entrega dentro de la ciudad es gratuita en pedidos mayores a 500 USD.",
+      "Las cotizaciones son válidas por 15 días."
+    ]
+  },
+  "materiales": {
+    "pino":  {"precio_m2": 35,  "stock_m2": 120, "descripcion": "Madera blanda, económica y fácil de trabajar."},
+    "cedro": {"precio_m2": 60,  "stock_m2": 45,  "descripcion": "Aromática y resistente a la humedad y los insectos."},
+    "roble": {"precio_m2": 85,  "stock_m2": 30,  "descripcion": "Madera dura, muy resistente, con veta marcada."},
+    "nogal": {"precio_m2": 110, "stock_m2": 8,   "descripcion": "Madera fina de tono oscuro, ideal para piezas de lujo."},
+    "mdf":   {"precio_m2": 20,  "stock_m2": 200, "descripcion": "Tablero de fibra, económico, ideal para pintar."}
+  },
+  "productos": {
+    "mesa":     {"factor_material": 1.5, "mano_de_obra": 150, "dias_entrega": 10, "descripcion": "Mesa de comedor o de trabajo."},
+    "silla":    {"factor_material": 1.2, "mano_de_obra": 60,  "dias_entrega": 7,  "descripcion": "Silla de madera con respaldo."},
+    "librero":  {"factor_material": 3.0, "mano_de_obra": 180, "dias_entrega": 12, "descripcion": "Librero con repisas ajustables."},
+    "closet":   {"factor_material": 4.0, "mano_de_obra": 350, "dias_entrega": 20, "descripcion": "Clóset empotrado o de pie con puertas."},
+    "cama":     {"factor_material": 2.0, "mano_de_obra": 250, "dias_entrega": 15, "descripcion": "Base de cama con cabecera."},
+    "puerta":   {"factor_material": 1.1, "mano_de_obra": 120, "dias_entrega": 8,  "descripcion": "Puerta interior de madera maciza o MDF."}
+  }
+}
