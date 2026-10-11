@@ -1,8 +1,10 @@
 """API REST con FastAPI. Documentación automática en http://localhost:8000/docs"""
 
 from functools import lru_cache
+from pathlib import Path
 
 from fastapi import Depends, FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from .asistente import AsistenteCarpinteria
@@ -42,6 +44,12 @@ def obtener_asistente() -> AsistenteCarpinteria:
 
 
 # --- Endpoints ---
+
+@app.get("/", include_in_schema=False)
+def inicio() -> FileResponse:
+    """Interfaz web del asistente."""
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
+
 
 @app.get("/salud")
 def salud() -> dict:

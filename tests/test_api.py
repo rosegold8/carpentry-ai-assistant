@@ -36,3 +36,10 @@ def test_cotizar():
 def test_peticion_vacia_es_rechazada():
     r = cliente.post("/cotizar", json={"peticion": ""})
     assert r.status_code == 422
+
+
+def test_interfaz_web():
+    r = cliente.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    assert "El Roble Dorado" in r.text

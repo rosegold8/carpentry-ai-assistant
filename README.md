@@ -98,7 +98,9 @@ cp .env.example .env             # y edita .env con tu ANTHROPIC_API_KEY
 uvicorn carpinteria.api:app --reload --app-dir src
 ```
 
-Abre **http://localhost:8000/docs** para probar los endpoints desde el navegador (documentación automática de FastAPI).
+Abre **http://localhost:8000** para usar la **interfaz web** (chat para cotizar y preguntar).
+
+La documentación automática de FastAPI está en **http://localhost:8000/docs** para probar los endpoints desde el navegador (documentación automática de FastAPI).
 
 También desde la terminal:
 
@@ -130,7 +132,6 @@ Se ejecutan automáticamente en cada push con GitHub Actions.
 
 - Historial de conversación para preguntas de seguimiento.
 - Generar la cotización en PDF.
-- Interfaz web sencilla (Streamlit o HTML).
 
 ## 📄 Licencia
 
