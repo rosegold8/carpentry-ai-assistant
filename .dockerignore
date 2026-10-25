@@ -1,0 +1,40 @@
+# Control de versiones y CI
+.git/
+.github/
+.gitignore
+
+# Secretos: la clave se pasa en ejecución, nunca dentro de la imagen
+.env
+.env.*
+!.env.example
+
+# Entornos virtuales y dependencias locales
+.venv/
+venv/
+env/
+
+# Cachés y archivos generados de Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Editores, sistema y temporales
+.vscode/
+.idea/
+.DS_Store
+*.log
+*.tmp
+*.swp
+
+# No hace falta en la imagen
+*.zip
+tests/
+Dockerfile
+.dockerignore

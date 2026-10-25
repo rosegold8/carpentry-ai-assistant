@@ -1,0 +1,12 @@
+# Levanta la API del asistente de carpintería: docker compose up -d --build
+services:
+  carpinteria:
+    build: .
+    container_name: carpinteria
+    ports:
+      - "8000:8000"
+    # La clave LLM_API_KEY se lee del .env (copia .env.example como .env).
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
