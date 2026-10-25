@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API%20REST-009688?logo=fastapi&logoColor=white)
-![Claude](https://img.shields.io/badge/IA-Claude%20(Anthropic)-D97757)
+![LLM](https://img.shields.io/badge/IA-Llama%203.3%20(Groq)-F55036)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
@@ -11,14 +11,18 @@ Responde preguntas del negocio y genera **cotizaciones exactas** a partir de pet
 
 > *"Quiero una mesa de roble de 2 m por 1 m y 4 sillas de pino"*
 
-El proyecto muestra cómo integrar un modelo de lenguaje (Claude, de Anthropic) en una aplicación real de Python:
+El proyecto muestra cómo integrar un modelo de lenguaje (Llama 3.3 a través del plan gratuito de Groq) en una aplicación real de Python:
 contexto con datos del negocio, **tool use** (el modelo llama funciones de Python), una **API REST** con FastAPI
-y **pruebas automáticas** que no gastan créditos.
+y **pruebas automáticas** que corren sin conexión. Usa la API compatible con OpenAI, así que basta cambiar dos variables del `.env` para usar Gemini, OpenRouter u Ollama.
 
 ## ✨ Qué hace
 
+La web en **http://localhost:8000** tiene un cotizador con desglose de precios, un chat con el taller y el catálogo de maderas con su stock.
+
 | Endpoint | Descripción |
 |---|---|
+| `GET /` | Interfaz web del asistente. |
+| `GET /catalogo` | Catálogo de maderas, productos y políticas. |
 | `POST /preguntar` | Responde dudas del negocio: horarios, materiales, garantías, formas de pago. |
 | `POST /cotizar` | Interpreta la petición, calcula el precio con herramientas y devuelve el desglose. |
 | `GET /salud` | Comprueba que la API está activa. |
@@ -45,12 +49,12 @@ Ejemplo de respuesta de `/cotizar`:
 flowchart LR
     U[Cliente] -->|POST /cotizar| API[FastAPI]
     API --> A[AsistenteCarpinteria]
-    A -->|prompt + catálogo + herramientas| C[Claude API]
-    C -->|tool_use: calcular_precio| A
+    A -->|prompt + catálogo + herramientas| C[LLM API · Groq]
+    C -->|tool_calls: calcular_precio| A
     A --> H[herramientas.py]
     H --> D[(data/catalogo.json)]
     H -->|resultado exacto| A
-    A -->|tool_result| C
+    A -->|resultado de la herramienta| C
     C -->|respuesta final| A
     A --> API --> U
 ```
@@ -62,11 +66,12 @@ qué argumentos, nosotros la ejecutamos y le devolvemos el resultado. Así el te
 ## 📁 Estructura
 
 ```
-carpinteria-ai-assistant/
+carpentry-ai-assistant/
 ├── data/
 │   └── catalogo.json        # Catálogo ficticio: materiales, productos, políticas
 ├── src/carpinteria/
 │   ├── api.py               # Endpoints FastAPI
+│   ├── web/index.html       # Interfaz web (HTML, CSS y JS)
 │   ├── asistente.py         # Núcleo de IA y ciclo de tool use
 │   ├── herramientas.py      # Funciones que el modelo puede llamar
 │   ├── catalogo.py          # Carga del catálogo
@@ -81,8 +86,8 @@ carpinteria-ai-assistant/
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/rosegold8/carpinteria-ai-assistant.git
-cd carpinteria-ai-assistant
+git clone https://github.com/rosegold8/carpentry-ai-assistant.git
+cd carpentry-ai-assistant
 
 # 2. Crear y activar un entorno virtual
 python -m venv .venv
@@ -92,16 +97,20 @@ source .venv/bin/activate        # En Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 4. Configurar la clave de API
-cp .env.example .env             # y edita .env con tu ANTHROPIC_API_KEY
+cp .env.example .env             # y edita .env con tu LLM_API_KEY (gratis en console.groq.com)
 
 # 5. Levantar la API
 uvicorn carpinteria.api:app --reload --app-dir src
 ```
 
-Abre **http://localhost:8000** para usar la **interfaz web** (chat para cotizar y preguntar).
+Abre **http://localhost:8000/docs** para probar los endpoints desde el navegador (documentación automática de FastAPI).
 
-La documentación automática de FastAPI está en **http://localhost:8000/docs** para probar los endpoints desde el navegador (documentación automática de FastAPI).
+### Con Docker
 
+```bash
+cp .env.example .env             # pon tu LLM_API_KEY
+docker compose up -d --build     # levanta el contenedor "carpinteria" en el puerto 8000
+```
 También desde la terminal:
 
 ```bash
@@ -116,14 +125,14 @@ curl -X POST http://localhost:8000/cotizar \
 pytest -v
 ```
 
-Las pruebas usan un **cliente falso** de Anthropic, así que corren sin conexión y sin gastar créditos.
+Las pruebas usan un **cliente falso** compatible con OpenAI, así que corren sin conexión y sin clave de API.
 Cubren el cálculo de precios, el manejo de errores, el ciclo de tool use y los endpoints HTTP.
 Se ejecutan automáticamente en cada push con GitHub Actions.
 
 ## 🛠️ Lo que aprendí
 
 - Diseñar prompts de sistema con contexto del negocio.
-- Implementar **tool use** (function calling) con la API de Anthropic.
+- Implementar **tool use** (function calling) con la API compatible con OpenAI.
 - Construir una API REST con **FastAPI** y validar datos con **Pydantic**.
 - Escribir pruebas con **pytest** usando mocks e inyección de dependencias.
 - Manejar secretos con variables de entorno (`.env`).
@@ -132,6 +141,7 @@ Se ejecutan automáticamente en cada push con GitHub Actions.
 
 - Historial de conversación para preguntas de seguimiento.
 - Generar la cotización en PDF.
+- Interfaz web sencilla (Streamlit o HTML).
 
 ## 📄 Licencia
 

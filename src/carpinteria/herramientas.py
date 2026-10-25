@@ -68,15 +68,16 @@ def consultar_stock(material: str) -> dict:
     }
 
 
-# Esquemas que se envían a la API de Anthropic en el parámetro `tools`.
-HERRAMIENTAS = [
+# Esquemas de las herramientas. Más abajo se envuelven en el formato `tools`
+# de la API de OpenAI, que entienden Groq, Gemini, OpenRouter, Ollama, etc.
+_ESQUEMAS = [
     {
         "name": "calcular_precio",
         "description": (
             "Calcula el precio exacto de un mueble a medida según producto, material y medidas. "
             "Úsala siempre que el cliente pida una cotización; nunca calcules precios de memoria."
         ),
-        "input_schema": {
+        "parameters": {
             "type": "object",
             "properties": {
                 "producto": {"type": "string", "description": "Tipo de mueble, por ejemplo: mesa, silla, librero, closet, cama, puerta."},
@@ -91,7 +92,7 @@ HERRAMIENTAS = [
     {
         "name": "consultar_stock",
         "description": "Consulta cuántos metros cuadrados de un material hay disponibles en el taller.",
-        "input_schema": {
+        "parameters": {
             "type": "object",
             "properties": {
                 "material": {"type": "string", "description": "Madera a consultar: pino, cedro, roble, nogal o mdf."},
@@ -100,6 +101,8 @@ HERRAMIENTAS = [
         },
     },
 ]
+
+HERRAMIENTAS = [{"type": "function", "function": esquema} for esquema in _ESQUEMAS]
 
 # Relaciona el nombre que usa el modelo con la función de Python real.
 _FUNCIONES = {

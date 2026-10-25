@@ -1,17 +1,23 @@
-"""API REST con FastAPI. Documentación automática en http://localhost:8000/docs"""
+"""API REST con FastAPI. Interfaz web en http://localhost:8000 y documentación en /docs"""
 
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse
+from openai import AuthenticationError, OpenAIError
 from pydantic import BaseModel, Field
 
+from . import config
 from .asistente import AsistenteCarpinteria
+from .catalogo import cargar_catalogo
+
+# Página web (HTML + CSS + JS en un solo archivo) que consume esta misma API.
+PAGINA_WEB = Path(__file__).parent / "web" / "index.html"
 
 app = FastAPI(
     title="Asistente de IA - Carpintería El Roble Dorado",
-    description="Responde preguntas del negocio y genera cotizaciones de muebles a medida con Claude.",
+    description="Responde preguntas del negocio y genera cotizaciones de muebles a medida con IA (Llama vía Groq).",
     version="1.0.0",
 )
 
@@ -43,18 +49,37 @@ def obtener_asistente() -> AsistenteCarpinteria:
     return AsistenteCarpinteria()
 
 
+# --- Errores del proveedor de IA: mensaje claro en lugar de un 500 genérico ---
+
+@app.exception_handler(OpenAIError)
+def error_de_ia(_: Request, error: OpenAIError) -> JSONResponse:
+    if not config.LLM_API_KEY:
+        detalle = "Falta la clave del modelo de IA. Copia .env.example como .env y pon tu LLM_API_KEY."
+    elif isinstance(error, AuthenticationError):
+        detalle = "La clave del modelo de IA no es válida. Revisa LLM_API_KEY en el archivo .env."
+    else:
+        detalle = "No se pudo contactar al modelo de IA. Inténtalo de nuevo en unos segundos."
+    return JSONResponse(status_code=502, content={"detail": detalle})
+
+
 # --- Endpoints ---
 
 @app.get("/", include_in_schema=False)
 def inicio() -> FileResponse:
     """Interfaz web del asistente."""
-    return FileResponse(Path(__file__).parent / "static" / "index.html")
+    return FileResponse(PAGINA_WEB)
 
 
 @app.get("/salud")
 def salud() -> dict:
     """Comprueba que la API está funcionando."""
     return {"estado": "ok"}
+
+
+@app.get("/catalogo")
+def catalogo() -> dict:
+    """Catálogo del negocio: materiales con precio y stock, productos y políticas."""
+    return cargar_catalogo()
 
 
 @app.post("/preguntar", response_model=RespuestaPregunta)

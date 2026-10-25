@@ -1,8 +1,8 @@
-"""Núcleo de IA: conversa con Claude usando el catálogo como contexto y herramientas."""
+"""Núcleo de IA: conversa con el modelo usando el catálogo como contexto y herramientas."""
 
 import json
 
-from anthropic import Anthropic
+from openai import OpenAI
 
 from . import config
 from .catalogo import catalogo_como_texto
@@ -26,14 +26,14 @@ def construir_instrucciones() -> str:
 
 
 class AsistenteCarpinteria:
-    """Envuelve las llamadas a la API de Anthropic.
+    """Envuelve las llamadas a un modelo compatible con la API de OpenAI (Groq por defecto).
 
     Recibe el cliente como parámetro (inyección de dependencias): en producción
-    usamos el cliente real y en las pruebas uno falso, así los tests no gastan créditos.
+    usamos el cliente real y en las pruebas uno falso, así los tests corren sin conexión.
     """
 
     def __init__(self, cliente=None, modelo: str = config.MODELO):
-        self.cliente = cliente or Anthropic(api_key=config.ANTHROPIC_API_KEY)
+        self.cliente = cliente or OpenAI(api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL)
         self.modelo = modelo
         self.instrucciones = construir_instrucciones()
 
@@ -58,48 +58,60 @@ class AsistenteCarpinteria:
         }
 
     def _conversar(self, mensaje: str) -> tuple[str, list[dict]]:
-        """Ciclo de tool use.
+        """Ciclo de tool use (function calling).
 
         1. Enviamos el mensaje y la lista de herramientas.
-        2. Si el modelo responde con stop_reason == "tool_use", ejecutamos cada
-           herramienta que pidió y le devolvemos los resultados.
+        2. Si el modelo responde con tool_calls, ejecutamos cada herramienta
+           que pidió y le devolvemos los resultados.
         3. Repetimos hasta que responda con texto final.
         """
-        mensajes = [{"role": "user", "content": mensaje}]
+        mensajes = [
+            {"role": "system", "content": self.instrucciones},
+            {"role": "user", "content": mensaje},
+        ]
         resultados: list[dict] = []
 
         for _ in range(MAX_VUELTAS):
-            respuesta = self.cliente.messages.create(
+            respuesta = self.cliente.chat.completions.create(
                 model=self.modelo,
                 max_tokens=config.MAX_TOKENS,
-                system=self.instrucciones,
                 tools=HERRAMIENTAS,
                 messages=mensajes,
             )
+            mensaje_modelo = respuesta.choices[0].message
 
-            if respuesta.stop_reason != "tool_use":
-                return _extraer_texto(respuesta), resultados
+            if not mensaje_modelo.tool_calls:
+                return (mensaje_modelo.content or "").strip(), resultados
 
             # Guardamos lo que dijo el modelo (incluye sus peticiones de herramientas).
-            mensajes.append({"role": "assistant", "content": respuesta.content})
+            mensajes.append({
+                "role": "assistant",
+                "content": mensaje_modelo.content or "",
+                "tool_calls": [
+                    {
+                        "id": llamada.id,
+                        "type": "function",
+                        "function": {"name": llamada.function.name, "arguments": llamada.function.arguments},
+                    }
+                    for llamada in mensaje_modelo.tool_calls
+                ],
+            })
 
-            # Ejecutamos cada herramienta y preparamos las respuestas para el modelo.
-            respuestas_herramientas = []
-            for bloque in respuesta.content:
-                if bloque.type == "tool_use":
-                    resultado = ejecutar_herramienta(bloque.name, bloque.input)
-                    resultados.append(resultado)
-                    respuestas_herramientas.append({
-                        "type": "tool_result",
-                        "tool_use_id": bloque.id,
-                        "content": json.dumps(resultado, ensure_ascii=False),
-                        "is_error": "error" in resultado,
-                    })
-            mensajes.append({"role": "user", "content": respuestas_herramientas})
+            # Ejecutamos cada herramienta y le devolvemos su resultado al modelo.
+            for llamada in mensaje_modelo.tool_calls:
+                try:
+                    argumentos = json.loads(llamada.function.arguments or "{}")
+                except json.JSONDecodeError:
+                    argumentos = None
+                if isinstance(argumentos, dict):
+                    resultado = ejecutar_herramienta(llamada.function.name, argumentos)
+                else:
+                    resultado = {"error": "Los argumentos no son un JSON válido."}
+                resultados.append(resultado)
+                mensajes.append({
+                    "role": "tool",
+                    "tool_call_id": llamada.id,
+                    "content": json.dumps(resultado, ensure_ascii=False),
+                })
 
         return "No pude completar la solicitud. Por favor, intenta de nuevo.", resultados
-
-
-def _extraer_texto(respuesta) -> str:
-    """Une todos los bloques de texto de la respuesta del modelo."""
-    return "".join(b.text for b in respuesta.content if b.type == "text").strip()
