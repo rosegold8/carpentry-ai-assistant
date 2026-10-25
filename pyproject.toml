@@ -1,7 +1,7 @@
 [project]
-name = "carpinteria-ai-assistant"
+name = "carpentry-ai-assistant"
 version = "1.0.0"
-description = "Asistente de IA para una carpintería ficticia, con Claude, tool use y FastAPI."
+description = "Asistente de IA para una carpintería ficticia, con un LLM gratuito (Groq), tool use y FastAPI."
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
