@@ -33,7 +33,8 @@ build/
 *.tmp
 *.swp
 
-# No hace falta en la imagen
+# No hace falta en la imagen (la base se crea desde data/clientes.sql)
+clientes.db
 *.zip
 tests/
 Dockerfile

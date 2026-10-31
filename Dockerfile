@@ -16,7 +16,8 @@ COPY src/ ./src/
 COPY data/ ./data/
 
 # Usuario sin privilegios.
-RUN useradd --create-home appuser
+# Puede escribir en data/ para crear clientes.db la primera vez que se abre /admin.
+RUN useradd --create-home appuser && chown appuser /app/data
 USER appuser
 
 EXPOSE 8000

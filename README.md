@@ -26,6 +26,9 @@ La web en **http://localhost:8000** tiene un cotizador con desglose de precios, 
 | `POST /preguntar` | Responde dudas del negocio: horarios, materiales, garantías, formas de pago. |
 | `POST /cotizar` | Interpreta la petición, calcula el precio con herramientas y devuelve el desglose. |
 | `GET /salud` | Comprueba que la API está activa. |
+| `GET /admin` | Panel de administración: indicadores, altas por mes, stock de materiales, productos y clientes con buscador. |
+| `GET /admin/resumen` | Los indicadores del panel en JSON. |
+| `GET /admin/clientes` | Los clientes en JSON. |
 
 Ejemplo de respuesta de `/cotizar`:
 
@@ -68,10 +71,14 @@ qué argumentos, nosotros la ejecutamos y le devolvemos el resultado. Así el te
 ```
 carpentry-ai-assistant/
 ├── data/
-│   └── catalogo.json        # Catálogo ficticio: materiales, productos, políticas
+│   ├── catalogo.json        # Catálogo ficticio: materiales, productos, políticas
+│   └── clientes.sql         # Script SQLite: tabla clientes + 20 filas ficticias
 ├── src/carpinteria/
 │   ├── api.py               # Endpoints FastAPI
 │   ├── web/index.html       # Interfaz web (HTML, CSS y JS)
+│   ├── admin.py             # Panel /admin: indicadores y endpoints
+│   ├── templates/admin.html # Plantilla del panel (HTML + CSS, sin frameworks)
+│   ├── clientes.py          # Acceso a la base SQLite de clientes
 │   ├── asistente.py         # Núcleo de IA y ciclo de tool use
 │   ├── herramientas.py      # Funciones que el modelo puede llamar
 │   ├── catalogo.py          # Carga del catálogo
@@ -118,6 +125,42 @@ curl -X POST http://localhost:8000/cotizar \
   -H "Content-Type: application/json" \
   -d '{"peticion": "Quiero un librero de cedro de 1.8 m de alto por 0.9 m de ancho"}'
 ```
+
+## 🗄️ Base de datos de clientes (SQLite)
+
+`data/clientes.sql` crea la tabla `clientes` y carga **20 clientes ficticios** (nombre, apellidos, correo,
+teléfono, ciudad, fecha de registro y estado). Está escrito para **SQLite 3**. Los correos usan el dominio
+reservado `example.com` y los teléfonos el rango `555-01XX`, reservado para ficción.
+
+**Con DB Browser for SQLite:**
+
+1. *Nueva base de datos* y guárdala como `data/clientes.db` (cierra el diálogo de crear tabla).
+2. Pestaña *Ejecutar SQL*, abre `data/clientes.sql` y pulsa ▶ (o `Ctrl+Return`).
+3. *Escribir cambios* (`Ctrl+S`). En *Hojas de datos* verás la tabla.
+
+**Desde la terminal:** `sqlite3 data/clientes.db < data/clientes.sql`
+
+**Desde la API:** no hace falta hacer nada. Al abrir **http://localhost:8000/admin** se crea `data/clientes.db`
+con el script si aún no existe. La ruta se puede cambiar con la variable `CLIENTES_DB` en el `.env`.
+
+## 📊 Panel de administración
+
+`/admin` reúne en una sola página lo que necesita el dueño del taller:
+
+- **Indicadores**: clientes, porcentaje de activos, altas del año y valor del inventario.
+- **Altas de clientes por mes**: gráfico de barras en SVG generado en el servidor, sin librerías de JavaScript.
+- **Stock de materiales** con aviso de *Reponer* por debajo de 15 m².
+- **Productos a medida** con mano de obra y plazo de entrega.
+- **Clientes** con buscador y filtro por estado.
+
+Tiene modo oscuro automático y se adapta al móvil. Los cálculos están en `resumen_negocio()`, separados del HTML,
+para poder probarlos y servirlos también como JSON en `/admin/resumen`.
+
+> Es una demo sin autenticación. En producción habría que protegerlo (OAuth2, o HTTP Basic detrás de HTTPS).
+
+![Panel de administración](docs/screenshots/admin.png)
+
+![Panel de administración en modo oscuro](docs/screenshots/admin-oscuro.png)
 
 ## 🧪 Pruebas
 

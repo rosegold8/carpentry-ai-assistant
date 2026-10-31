@@ -11,6 +11,9 @@ __pycache__/
 dist/
 build/
 
+# Base SQLite generada a partir de data/clientes.sql
+clientes.db
+
 # Editores y sistema
 .vscode/
 .idea/
