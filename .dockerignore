@@ -33,9 +33,15 @@ build/
 *.tmp
 *.swp
 
-# No hace falta en la imagen (la base se crea desde data/clientes.sql)
-clientes.db
 *.zip
 tests/
 Dockerfile
 .dockerignore
+
+# Secretos, copias y archivos que no van en la imagen
+secrets/
+backups/
+deploy/
+db/
+docs/
+*.sql.gz

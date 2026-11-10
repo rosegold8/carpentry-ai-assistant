@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block titulo %}{{ rec.etiqueta(registro) }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <div>
+    <p class="miga"><a href="/admin/{{ rec.nombre }}">{{ rec.titulo }}</a></p>
+    <h1>{{ rec.etiqueta(registro) }}</h1>
+  </div>
+  <div class="acciones">
+    <a class="boton primario" href="/admin/{{ rec.nombre }}/{{ registro.id }}/editar">Editar</a>
+    {% if usuario.rol == 'admin' %}
+    <form method="post" action="/admin/{{ rec.nombre }}/{{ registro.id }}/borrar" data-confirmar="¿Borrar este {{ rec.singular }}? No se puede deshacer.">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button type="submit" class="boton peligro">Borrar</button>
+    </form>
+    {% endif %}
+  </div>
+</header>
+
+<section class="tarjeta">
+  <dl class="ficha">
+  {% for c in rec.campos %}
+    <div class="{{ 'ancho' if c.tipo == 'textarea' }}">
+      <dt>{{ c.etiqueta }}</dt>
+      <dd>
+        {% if c.tipo == 'ref' and registro[c.nombre] %}<a href="/admin/{{ c.ref }}/{{ registro[c.nombre] }}">{{ mostrar(registro, c, refs) }}</a>
+        {% else %}{{ mostrar(registro, c, refs) or '—' }}{% endif %}
+      </dd>
+    </div>
+  {% endfor %}
+  </dl>
+</section>
+
+{% for bloque in hijos %}
+{% set hr = bloque.recurso %}
+<section class="tarjeta">
+  <div class="titulo-seccion">
+    <h2>{{ hr.titulo }} <small class="suave">({{ bloque.filas | length }})</small></h2>
+    <a class="boton" href="/admin/{{ hr.nombre }}/nuevo?{{ bloque.fk }}={{ registro.id }}&amp;volver={{ ruta | urlencode }}">Añadir</a>
+  </div>
+  {% if bloque.filas %}
+  <div class="tabla-scroll"><table>
+    <thead><tr>
+      {% for c in hr.campos if c.nombre != bloque.fk and c.en_lista %}<th class="{{ 'num' if c.tipo == 'decimal' }}">{{ c.etiqueta }}</th>{% endfor %}
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for fila in bloque.filas %}
+      <tr>
+        {% for c in hr.campos if c.nombre != bloque.fk and c.en_lista %}
+          <td class="{{ 'num' if c.tipo == 'decimal' }}">{{ mostrar(fila, c, bloque.refs) }}</td>
+        {% endfor %}
+        <td class="acciones-fila">
+          <a href="/admin/{{ hr.nombre }}/{{ fila.id }}">Ver</a>
+          <a href="/admin/{{ hr.nombre }}/{{ fila.id }}/editar?volver={{ ruta | urlencode }}">Editar</a>
+          {% if usuario.rol == 'admin' %}
+          <form method="post" action="/admin/{{ hr.nombre }}/{{ fila.id }}/borrar" data-confirmar="¿Borrar este registro?">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <input type="hidden" name="volver" value="{{ ruta }}">
+            <button type="submit" class="enlace peligro">Borrar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="vacio">Sin {{ hr.titulo | lower }}.</p>{% endif %}
+</section>
+{% endfor %}
+
+{% if rec.entidad %}
+<section class="tarjeta" id="archivos">
+  <h2>Archivos en Google Drive <small class="suave">({{ documentos | length }})</small></h2>
+  {% if documentos %}
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Nombre</th><th>Tipo</th><th>Descripción</th><th class="num">Tamaño</th><th>Subido</th><th></th></tr></thead>
+    <tbody>
+    {% for d in documentos %}
+      <tr>
+        <td>{{ d.nombre }}</td>
+        <td>{{ d.tipo.replace('_', ' ') | capitalize }}</td>
+        <td>{{ d.descripcion or '' }}</td>
+        <td class="num">{{ d.tamano_bytes | tamano }}</td>
+        <td>{{ d.subido_en | fecha }}</td>
+        <td class="acciones-fila">
+          <a href="/admin/archivos/{{ d.id }}" target="_blank" rel="noopener">Abrir</a>
+          {% if usuario.rol == 'admin' %}
+          <form method="post" action="/admin/archivos/{{ d.id }}/borrar" data-confirmar="¿Enviar «{{ d.nombre }}» a la papelera de Drive? Se puede recuperar durante 30 días.">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button type="submit" class="enlace peligro">Desvincular</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="vacio">Todavía no hay archivos.</p>{% endif %}
+
+  <form method="post" action="/admin/{{ rec.nombre }}/{{ registro.id }}/archivos" enctype="multipart/form-data" class="subida">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Tipo
+      <select name="tipo">
+        {% for t in tipos_documento %}<option value="{{ t }}">{{ t.replace('_', ' ') | capitalize }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="crece">Descripción
+      <input name="descripcion" maxlength="255" placeholder="Opcional, p. ej. «Montaje del armario»">
+    </label>
+    <label>Archivo (PDF, JPG, PNG o WEBP)
+      <input type="file" name="archivo" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+    </label>
+    <button type="submit" class="boton primario">Subir a Drive</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

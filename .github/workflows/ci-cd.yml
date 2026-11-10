@@ -1,0 +1,99 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  IMAGEN: ghcr.io/rosegold8/carpentry-ai-assistant
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci
+          MARIADB_DATABASE: Database_Carpentry
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASSWORD: ci
+      DB_NAME: Database_Carpentry
+      COOKIE_SECURE: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Migraciones sobre MariaDB real
+        run: |
+          alembic upgrade head
+          alembic check              # los modelos y las migraciones coinciden
+      - name: Pruebas (LLM y Drive simulados; el panel contra MariaDB)
+        env:
+          TEST_DB_URL: mysql+pymysql://root:ci@127.0.0.1:3306/Database_Carpentry?charset=utf8mb4
+        run: pytest -v
+
+  imagen:
+    needs: tests
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ${{ env.IMAGEN }}:${{ github.sha }},${{ env.IMAGEN }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  despliegue:
+    needs: imagen
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: produccion          # nunca dos despliegues a la vez
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copiar compose, Caddyfile y script de copias
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: deploy
+          key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_SSH_FINGERPRINT }}
+          source: "deploy/docker-compose.prod.yml,deploy/Caddyfile,scripts/backup_bd.sh"
+          target: /opt/carpinteria
+          strip_components: 1
+      - name: Migrar y desplegar sin cortes
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: deploy
+          key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_SSH_FINGERPRINT }}
+          script: |
+            set -e
+            cd /opt/carpinteria
+            chmod 700 backup_bd.sh
+            export APP_TAG=${{ github.sha }}
+            C="docker compose -f docker-compose.prod.yml"
+            $C pull app
+            $C run --rm -e DB_USER=carp_migra -e DB_PASSWORD="$(cat secrets/db_migra_password.txt)" app alembic upgrade head
+            docker rollout -f docker-compose.prod.yml app
+            $C exec -T caddy caddy reload --config /etc/caddy/Caddyfile
+            docker image prune -f
+            curl -fsS "https://$(awk '/^[a-z0-9.-]+ *\{/{print $1; exit}' Caddyfile)/salud"

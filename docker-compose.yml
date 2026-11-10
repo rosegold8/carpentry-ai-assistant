@@ -1,12 +1,18 @@
-# Levanta la API del asistente de carpintería: docker compose up -d --build
+# Desarrollo en tu PC: docker compose up -d --build  →  http://localhost:8000/admin
+# La app se conecta a la MariaDB instalada en Windows (HeidiSQL, 127.0.0.1:3306).
 services:
   carpinteria:
     build: .
     container_name: carpinteria
     ports:
       - "8000:8000"
-    # La clave LLM_API_KEY se lee del .env (copia .env.example como .env).
     env_file:
       - path: .env
         required: false
+    environment:
+      DB_HOST: host.docker.internal        # MariaDB de Windows vista desde el contenedor
+      COOKIE_SECURE: "false"               # en local no hay HTTPS
+      GOOGLE_TOKEN_FILE: /run/secrets/google_token.json
+    volumes:
+      - ./secrets:/run/secrets:ro          # secrets/google_token.json (opcional en local)
     restart: unless-stopped

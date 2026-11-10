@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <div>
+    <h1>Usuarios</h1>
+    <p class="sub">{{ usuarios | length }} usuario(s) con acceso al panel</p>
+  </div>
+  <div class="acciones"><a class="boton primario" href="/admin/usuarios/nuevo">Nuevo usuario</a></div>
+</header>
+<section class="tarjeta">
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead>
+    <tbody>
+    {% for u in usuarios %}
+      <tr>
+        <td>{{ u.nombre }}{% if u.id == usuario.id %} <small class="suave">(tú)</small>{% endif %}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="pill rol-{{ u.rol }}">{{ u.rol | capitalize }}</span></td>
+        <td>{{ 'Activo' if u.activo else 'Desactivado' }}</td>
+        <td>{{ u.ultimo_acceso | fecha }}</td>
+        <td class="acciones-fila">
+          {% if puede(u) %}<a href="/admin/usuarios/{{ u.id }}/editar">Editar</a>{% endif %}
+          {% if usuario.rol == 'admin' and u.id != usuario.id %}
+          <form method="post" action="/admin/usuarios/{{ u.id }}/borrar" data-confirmar="¿Borrar a {{ u.nombre }}? Mejor desactívalo si puede volver.">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button type="submit" class="enlace peligro">Borrar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

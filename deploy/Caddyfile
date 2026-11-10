@@ -1,0 +1,40 @@
+# Cambia el dominio por el tuyo (registro DNS A → IP del VPS). Caddy saca y renueva el certificado solo.
+carpinteria.tudominio.com {
+    encode zstd gzip
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        -Server
+    }
+
+    @admin path /admin /admin/*
+    @publico not path /admin /admin/*
+    header @admin {
+        X-Frame-Options DENY
+        X-Robots-Tag "noindex, nofollow"
+    }
+    request_body @admin {
+        max_size 25MB          # subidas a Drive (la app limita a DRIVE_MAX_MB = 20)
+    }
+    request_body @publico {
+        max_size 1MB
+    }
+
+    # Opcional: limitar /admin a IPs fijas o a una VPN.
+    # @admin_no_permitido {
+    #     path /admin /admin/*
+    #     not remote_ip 203.0.113.10
+    # }
+    # respond @admin_no_permitido 404
+
+    reverse_proxy {
+        dynamic a {
+            name app
+            port 8000
+            refresh 1s
+        }
+        lb_try_duration 30s    # durante el cambio de contenedor reintenta en vez de dar error
+        fail_duration 10s
+    }
+}

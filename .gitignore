@@ -11,10 +11,17 @@ __pycache__/
 dist/
 build/
 
-# Base SQLite generada a partir de data/clientes.sql
-clientes.db
 
 # Editores y sistema
 .vscode/
 .idea/
 .DS_Store
+
+# Secretos, copias y archivos locales del panel /admin
+secrets/
+backups/
+*.sql.gz
+*.db
+arbol.txt
+repo-info.*
+clientescry.sqbpro

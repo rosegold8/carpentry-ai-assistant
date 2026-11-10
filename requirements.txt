@@ -4,3 +4,17 @@ uvicorn>=0.29
 python-dotenv>=1.0
 pytest>=8.0
 httpx>=0.27
+
+# Panel /admin: MariaDB, plantillas y seguridad
+sqlalchemy>=2.0
+pymysql>=1.1
+cryptography>=42
+alembic>=1.13
+jinja2>=3.1
+python-multipart>=0.0.9
+argon2-cffi>=23.1
+
+# Google Drive
+google-api-python-client>=2.130
+google-auth>=2.29
+google-auth-oauthlib>=1.2
