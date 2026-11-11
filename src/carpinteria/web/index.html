@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>El Roble Dorado · Asistente IA</title>
+<title>DecoJerry · Asistente IA</title>
 <meta name="description" content="Asistente de IA para una carpintería: cotizaciones exactas de muebles a medida y respuestas sobre el taller.">
 <meta name="theme-color" content="#2a1a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,7 +267,7 @@
 <header class="top" id="top">
   <div class="wrap top-in">
     <a class="logo" href="#inicio" aria-label="Inicio" data-cursor="Inicio">
-      <b>ERD<i>_</i></b><span id="nombre-negocio">Carpintería El Roble Dorado</span>
+      <b>DecoJerry</b><span id="nombre-negocio">Carpintería</span>
     </a>
     <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="overlay" data-cursor="Menú">
       <span id="menu-txt">Menú</span><span class="burger" aria-hidden="true"><i></i><i></i></span>
@@ -283,7 +283,7 @@
       <a href="#maderas-sec" style="--i:2"><small>02</small>Maderas<em>↗</em></a>
       <a href="#taller" style="--i:3"><small>03</small>El taller<em>↗</em></a>
     </nav>
-    <div class="overlay-foot"><span>Carpintería El Roble Dorado</span><a href="/docs">Documentación de la API ↗</a></div>
+    <div class="overlay-foot"><span>Carpintería DecoJerry</span><a href="/docs">Documentación de la API ↗</a></div>
   </div>
 </div>
 
@@ -385,7 +385,7 @@
 
 <footer>
   <div class="wrap">
-    <div class="foot-mark" id="foot-mark" aria-hidden="true">El Roble Dorado</div>
+    <div class="foot-mark" id="foot-mark" aria-hidden="true">DecoJerry</div>
     <div class="foot-row">
       <span>Proyecto de portafolio con datos ficticios · FastAPI · LLM con tool use</span>
       <a href="/docs" data-cursor="API">Documentación de la API ↗</a>
@@ -561,7 +561,6 @@
       const cat = await (await fetch("/catalogo")).json();
       const negocio = cat.negocio;
       moneda = negocio.moneda;
-      $("#nombre-negocio").textContent = negocio.nombre;
       const mats = Object.entries(cat.materiales);
       contar($("#h-maderas"), mats.length);
       contar($("#h-stock"), mats.reduce((s, [, m]) => s + m.stock_m2, 0));

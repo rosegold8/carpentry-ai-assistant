@@ -6,7 +6,7 @@
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
-Asistente virtual para **Carpintería El Roble Dorado**, un taller ficticio de muebles a medida.
+Asistente virtual para **Carpintería DecoJerry**, un taller ficticio de muebles a medida.
 Responde preguntas del negocio y genera **cotizaciones exactas** a partir de peticiones en lenguaje natural como:
 
 > *"Quiero una mesa de roble de 2 m por 1 m y 4 sillas de pino"*

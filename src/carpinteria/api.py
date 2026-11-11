@@ -19,7 +19,7 @@ from .catalogo import cargar_catalogo
 PAGINA_WEB = Path(__file__).parent / "web" / "index.html"
 
 app = FastAPI(
-    title="Asistente de IA - Carpintería El Roble Dorado",
+    title="Asistente de IA - Carpintería DecoJerry",
     description="Responde preguntas del negocio y genera cotizaciones de muebles a medida con IA (Llama vía Groq).",
     version="1.0.0",
 )

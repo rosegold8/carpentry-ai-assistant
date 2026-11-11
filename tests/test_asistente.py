@@ -13,7 +13,7 @@ def test_preguntar_devuelve_texto_del_modelo(cliente_falso):
     # El catálogo viaja como contexto en el mensaje de sistema.
     primer_mensaje = cliente.llamadas[0]["messages"][0]
     assert primer_mensaje["role"] == "system"
-    assert "Roble Dorado" in primer_mensaje["content"]
+    assert "DecoJerry" in primer_mensaje["content"]
 
 
 def test_cotizar_ejecuta_la_herramienta_y_devuelve_el_total(cliente_falso):
