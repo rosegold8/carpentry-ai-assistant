@@ -5,5 +5,5 @@ description = "Asistente de IA para una carpintería ficticia, con un LLM gratui
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
-pythonpath = ["src", "tests"]
+pythonpath = ["src", "tests", "."]
 testpaths = ["tests"]

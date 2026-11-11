@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar' if registro else 'Nuevo' }} {{ rec.singular }}{% endblock %}
+{% block contenido %}
+{% set cancelar = volver or ('/admin/' ~ rec.nombre ~ ('/' ~ registro.id if registro else '')) %}
+<header class="cabecera">
+  <div>
+    <p class="miga"><a href="/admin/{{ rec.nombre }}">{{ rec.titulo }}</a></p>
+    <h1>{{ ('Editar ' ~ rec.singular) if registro else ('Nuevo ' ~ rec.singular) }}</h1>
+  </div>
+</header>
+
+<form method="post" class="tarjeta formulario" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  {% if volver %}<input type="hidden" name="volver" value="{{ volver }}">{% endif %}
+  {% for c in rec.campos %}
+    {% set valor = valores.get(c.nombre, '') %}
+    {% set err = errores.get(c.nombre) %}
+    <div class="campo {{ 'ancho' if c.tipo == 'textarea' }} {{ 'con-error' if err }}">
+      {% if c.tipo == 'booleano' %}
+        <label class="check"><input type="checkbox" name="{{ c.nombre }}" value="1" {{ 'checked' if valor and valor != 'False' }}> {{ c.etiqueta }}</label>
+      {% else %}
+        <label for="f-{{ c.nombre }}">{{ c.etiqueta }}{% if c.requerido %} <span aria-hidden="true">*</span>{% endif %}</label>
+        {% if c.tipo == 'textarea' %}
+          <textarea id="f-{{ c.nombre }}" name="{{ c.nombre }}" rows="4">{{ valor }}</textarea>
+        {% elif c.tipo in ('opciones', 'ref') %}
+          <select id="f-{{ c.nombre }}" name="{{ c.nombre }}" {{ 'required' if c.requerido }}>
+            {% if not c.requerido or c.tipo == 'ref' %}<option value="">—</option>{% endif %}
+            {% if c.tipo == 'opciones' %}
+              {% for o in c.opciones %}<option value="{{ o }}" {{ 'selected' if valor|string == o }}>{{ o.replace('_', ' ') | capitalize }}</option>{% endfor %}
+            {% else %}
+              {% for id, texto in opciones[c.nombre] %}<option value="{{ id }}" {{ 'selected' if valor|string == id|string }}>{{ texto }}</option>{% endfor %}
+            {% endif %}
+          </select>
+        {% else %}
+          <input id="f-{{ c.nombre }}" name="{{ c.nombre }}" value="{{ valor }}"
+            type="{{ {'email': 'email', 'tel': 'tel', 'fecha': 'date', 'entero': 'number'}.get(c.tipo, 'text') }}"
+            {% if c.tipo == 'decimal' %}inputmode="decimal"{% endif %}
+            {% if c.max_len %}maxlength="{{ c.max_len }}"{% endif %} {{ 'required' if c.requerido }}>
+        {% endif %}
+      {% endif %}
+      {% if err %}<small class="error">{{ err }}</small>{% elif c.ayuda %}<small>{{ c.ayuda }}</small>{% endif %}
+    </div>
+  {% endfor %}
+  <div class="botones">
+    <button type="submit" class="boton primario">Guardar</button>
+    <a class="boton" href="{{ cancelar }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

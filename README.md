@@ -26,9 +26,7 @@ La web en **http://localhost:8000** tiene un cotizador con desglose de precios, 
 | `POST /preguntar` | Responde dudas del negocio: horarios, materiales, garantías, formas de pago. |
 | `POST /cotizar` | Interpreta la petición, calcula el precio con herramientas y devuelve el desglose. |
 | `GET /salud` | Comprueba que la API está activa. |
-| `GET /admin` | Panel de administración: indicadores, altas por mes, stock de materiales, productos y clientes con buscador. |
-| `GET /admin/resumen` | Los indicadores del panel en JSON. |
-| `GET /admin/clientes` | Los clientes en JSON. |
+| `GET /admin` | Panel de gestión con login (roles `admin` y `editor`): clientes, catálogo, presupuestos, facturas, contratos, compras y archivos en Google Drive. No aparece en `/docs`. |
 
 Ejemplo de respuesta de `/cotizar`:
 
@@ -70,20 +68,30 @@ qué argumentos, nosotros la ejecutamos y le devolvemos el resultado. Así el te
 
 ```
 carpentry-ai-assistant/
-├── data/
-│   ├── catalogo.json        # Catálogo ficticio: materiales, productos, políticas
-│   └── clientes.sql         # Script SQLite: tabla clientes + 20 filas ficticias
+├── data/catalogo.json       # Catálogo ficticio: materiales, productos, políticas
 ├── src/carpinteria/
-│   ├── api.py               # Endpoints FastAPI
+│   ├── api.py               # Endpoints FastAPI (monta el panel /admin)
 │   ├── web/index.html       # Interfaz web (HTML, CSS y JS)
-│   ├── admin.py             # Panel /admin: indicadores y endpoints
-│   ├── templates/admin.html # Plantilla del panel (HTML + CSS, sin frameworks)
-│   ├── clientes.py          # Acceso a la base SQLite de clientes
 │   ├── asistente.py         # Núcleo de IA y ciclo de tool use
 │   ├── herramientas.py      # Funciones que el modelo puede llamar
 │   ├── catalogo.py          # Carga del catálogo
-│   └── config.py            # Variables de entorno
-├── tests/                   # Pruebas con pytest (la IA se simula con un mock)
+│   ├── config.py            # Variables de entorno
+│   ├── db.py                # Conexión a MariaDB (solo la usa /admin)
+│   └── admin/               # Panel /admin
+│       ├── modelos.py       # Tablas (SQLAlchemy 2)
+│       ├── recursos.py      # Definición del CRUD de cada tabla
+│       ├── repositorio.py   # Listar, filtrar, validar, guardar y borrar
+│       ├── seguridad.py     # Contraseñas argon2, sesiones, CSRF, intentos, roles
+│       ├── drive.py         # Google Drive (OAuth con refresh token)
+│       ├── rutas/           # login, panel, CRUD, usuarios, archivos
+│       ├── templates/       # Jinja2
+│       └── static/          # admin.css, admin.js
+├── migrations/              # Alembic (esquema de la base)
+├── db/init/                 # Usuarios de MariaDB con permisos mínimos (primer arranque)
+├── db/seed/                 # 5 clientes ficticios e impuestos
+├── scripts/                 # crear_admin, drive_autorizar, subir_backup, backup_bd.sh
+├── deploy/                  # docker-compose.prod.yml y Caddyfile (VPS)
+├── tests/                   # Pruebas con pytest (IA y Drive simulados)
 ├── .env.example
 ├── requirements.txt
 └── pyproject.toml
@@ -126,41 +134,31 @@ curl -X POST http://localhost:8000/cotizar \
   -d '{"peticion": "Quiero un librero de cedro de 1.8 m de alto por 0.9 m de ancho"}'
 ```
 
-## 🗄️ Base de datos de clientes (SQLite)
+## 📊 Panel de administración (/admin)
 
-`data/clientes.sql` crea la tabla `clientes` y carga **20 clientes ficticios** (nombre, apellidos, correo,
-teléfono, ciudad, fecha de registro y estado). Está escrito para **SQLite 3**. Los correos usan el dominio
-reservado `example.com` y los teléfonos el rango `555-01XX`, reservado para ficción.
+Panel de gestión del taller sobre **MariaDB 11.4** (base `Database_Carpentry`) con archivos en **Google Drive**:
 
-**Con DB Browser for SQLite:**
+- **Login** con contraseñas argon2id, sesiones guardadas en la BD (se cierran al instante), CSRF y bloqueo tras 5 fallos.
+- **Roles**: `admin` (todo) y `editor` (crea y edita, gestiona editores, no borra).
+- **CRUD** de clientes, contactos, direcciones, productos, impuestos, presupuestos (con líneas y total automático),
+  facturas, contratos, proveedores y compras, con búsqueda, filtros, orden y paginación.
+- **Archivos** (PDF, JPG, PNG, WEBP) que se suben a la carpeta de Drive que toca y se enlazan al registro.
+- **Inicio** con indicadores: clientes, presupuestos abiertos, facturado en el año, pendiente de cobro y stock.
 
-1. *Nueva base de datos* y guárdala como `data/clientes.db` (cierra el diálogo de crear tabla).
-2. Pestaña *Ejecutar SQL*, abre `data/clientes.sql` y pulsa ▶ (o `Ctrl+Return`).
-3. *Escribir cambios* (`Ctrl+S`). En *Hojas de datos* verás la tabla.
+La web pública no usa la base de datos: si MariaDB falla, el asistente y el cotizador siguen funcionando.
 
-**Desde la terminal:** `sqlite3 data/clientes.db < data/clientes.sql`
+**En local** (MariaDB instalada en Windows, con HeidiSQL):
 
-**Desde la API:** no hace falta hacer nada. Al abrir **http://localhost:8000/admin** se crea `data/clientes.db`
-con el script si aún no existe. La ruta se puede cambiar con la variable `CLIENTES_DB` en el `.env`.
+```bash
+cp .env.example .env                 # rellena DB_PASSWORD y pon COOKIE_SECURE=false
+DB_USER=root DB_PASSWORD=... alembic upgrade head   # crea las tablas (usuario con permisos DDL)
+python -m scripts.crear_admin --email tu-correo@example.com --nombre "Tu nombre"
+uvicorn carpinteria.api:app --reload --app-dir src   # http://localhost:8000/admin
+```
 
-## 📊 Panel de administración
-
-`/admin` reúne en una sola página lo que necesita el dueño del taller:
-
-- **Indicadores**: clientes, porcentaje de activos, altas del año y valor del inventario.
-- **Altas de clientes por mes**: gráfico de barras en SVG generado en el servidor, sin librerías de JavaScript.
-- **Stock de materiales** con aviso de *Reponer* por debajo de 15 m².
-- **Productos a medida** con mano de obra y plazo de entrega.
-- **Clientes** con buscador y filtro por estado.
-
-Tiene modo oscuro automático y se adapta al móvil. Los cálculos están en `resumen_negocio()`, separados del HTML,
-para poder probarlos y servirlos también como JSON en `/admin/resumen`.
-
-> Es una demo sin autenticación. En producción habría que protegerlo (OAuth2, o HTTP Basic detrás de HTTPS).
-
-![Panel de administración](docs/screenshots/admin.png)
-
-![Panel de administración en modo oscuro](docs/screenshots/admin-oscuro.png)
+Los datos de ejemplo (5 clientes ficticios con correos `@example.com` y teléfonos `555-01XX`, e IVA) están en
+`db/seed/clientes_ficticios.sql`. El despliegue en el VPS (Docker, Caddy, HTTPS, copias de seguridad y CI/CD)
+está explicado paso a paso en `docs/panel-admin.md`.
 
 ## 🧪 Pruebas
 
@@ -168,9 +166,11 @@ para poder probarlos y servirlos también como JSON en `/admin/resumen`.
 pytest -v
 ```
 
-Las pruebas usan un **cliente falso** compatible con OpenAI, así que corren sin conexión y sin clave de API.
-Cubren el cálculo de precios, el manejo de errores, el ciclo de tool use y los endpoints HTTP.
-Se ejecutan automáticamente en cada push con GitHub Actions.
+Las pruebas usan un **cliente falso** compatible con OpenAI y un **Drive simulado**, así que corren sin conexión,
+sin clave de API y sin tocar el Drive real. Cubren el cálculo de precios, el ciclo de tool use, los endpoints HTTP
+y el panel: login, bloqueo, CSRF, roles, CRUD, numeración, totales y subida de archivos.
+En local usan SQLite en memoria; en GitHub Actions se ejecutan contra una MariaDB real
+(`TEST_DB_URL`), junto con las migraciones, antes de publicar la imagen y desplegar.
 
 ## 🛠️ Lo que aprendí
 

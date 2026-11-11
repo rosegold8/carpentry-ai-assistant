@@ -33,3 +33,134 @@ class ClienteFalso:
 @pytest.fixture
 def cliente_falso():
     return ClienteFalso
+
+
+# --- Panel /admin: base de datos de prueba, usuarios y Drive simulado ---
+
+import os
+import re
+
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from carpinteria import config
+from carpinteria.admin import drive
+from carpinteria.admin.modelos import Base, Usuario
+from carpinteria.admin.seguridad import hash_password
+from carpinteria.api import app
+from carpinteria.db import get_db
+
+# SQLite en memoria por defecto; en CI se prueba contra MariaDB con TEST_DB_URL.
+TEST_DB_URL = os.getenv("TEST_DB_URL", "sqlite://")
+PASSWORD = "clave-de-prueba-123"
+
+
+def _motor_pruebas():
+    if TEST_DB_URL.startswith("sqlite"):
+        motor = create_engine(TEST_DB_URL, connect_args={"check_same_thread": False}, poolclass=StaticPool)
+
+        @event.listens_for(motor, "connect")
+        def _claves_foraneas(conexion, _):
+            conexion.execute("PRAGMA foreign_keys=ON")
+
+        return motor
+    # READ COMMITTED: la sesión de la prueba ve al instante lo que guarda la app en su propia conexión
+    # (con REPEATABLE READ, el valor por defecto de InnoDB, vería una foto fija de la base).
+    return create_engine(TEST_DB_URL, pool_pre_ping=True, isolation_level="READ COMMITTED")
+
+
+_MOTOR = _motor_pruebas()
+_SESIONES = sessionmaker(bind=_MOTOR, expire_on_commit=False)
+
+
+@pytest.fixture
+def db(monkeypatch):
+    """Base vacía para cada prueba y la app apuntando a ella."""
+    monkeypatch.setattr(config, "COOKIE_SECURE", False)
+    monkeypatch.setattr(config, "ADMIN_HOST", "")
+    Base.metadata.drop_all(_MOTOR)
+    Base.metadata.create_all(_MOTOR)
+
+    def _get_db():
+        with _SESIONES() as sesion:
+            yield sesion
+
+    app.dependency_overrides[get_db] = _get_db
+    with _SESIONES() as sesion:
+        yield sesion
+    app.dependency_overrides.pop(get_db, None)
+
+
+@pytest.fixture
+def crear_usuario(db):
+    def _crear(email="admin@example.com", rol="admin", nombre="Admin", activo=True):
+        usuario = Usuario(email=email, nombre=nombre, rol=rol, activo=activo,
+                          password_hash=hash_password(PASSWORD))
+        db.add(usuario)
+        db.commit()
+        return usuario
+    return _crear
+
+
+def csrf_de(html: str) -> str:
+    return re.search(r'name="csrf_token" value="([0-9a-f]{64})"', html).group(1)
+
+
+class Navegador:
+    """TestClient con sesión iniciada y el token CSRF a mano."""
+
+    def __init__(self, email):
+        self.http = TestClient(app, base_url="http://testserver")
+        r = self.http.post("/admin/login", data={"email": email, "password": PASSWORD},
+                           follow_redirects=False)
+        assert r.status_code == 303, r.text
+        self.csrf = csrf_de(self.http.get("/admin").text)
+
+    def get(self, url, **kw):
+        return self.http.get(url, **kw)
+
+    def post(self, url, data=None, **kw):
+        datos = {"csrf_token": self.csrf, **(data or {})}
+        return self.http.post(url, data=datos, follow_redirects=False, **kw)
+
+
+@pytest.fixture
+def entrar(crear_usuario):
+    def _entrar(email="admin@example.com", rol="admin"):
+        crear_usuario(email=email, rol=rol, nombre=rol.capitalize())
+        return Navegador(email)
+    return _entrar
+
+
+class DriveFalso:
+    """Imita las funciones de admin/drive.py sin tocar Google."""
+
+    def __init__(self):
+        self.archivos, self.carpetas, self.papelera = {}, {}, []
+
+    def carpeta(self, nombre, padre=None):
+        return self.carpetas.setdefault((nombre, padre), f"carpeta-{len(self.carpetas) + 1}")
+
+    def subir(self, archivo, nombre, mime, carpeta_id):
+        file_id = f"file-{len(self.archivos) + 1}"
+        contenido = archivo.read()
+        self.archivos[file_id] = {"name": nombre, "mimeType": mime, "contenido": contenido, "carpeta": carpeta_id}
+        return {"id": file_id, "name": nombre, "mimeType": mime, "size": str(len(contenido)),
+                "webViewLink": f"https://drive.google.com/file/d/{file_id}/view"}
+
+    def descargar(self, file_id):
+        a = self.archivos[file_id]
+        return {"name": a["name"], "mimeType": a["mimeType"]}, a["contenido"]
+
+    def a_papelera(self, file_id):
+        self.papelera.append(file_id)
+
+
+@pytest.fixture
+def drive_falso(monkeypatch):
+    falso = DriveFalso()
+    for nombre in ("carpeta", "subir", "descargar", "a_papelera"):
+        monkeypatch.setattr(drive, nombre, getattr(falso, nombre))
+    return falso

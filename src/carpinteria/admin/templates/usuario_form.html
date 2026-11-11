@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar usuario' if objetivo else 'Nuevo usuario' }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <div>
+    <p class="miga"><a href="/admin/usuarios">Usuarios</a></p>
+    <h1>{{ ('Editar ' ~ objetivo.nombre) if objetivo else 'Nuevo usuario' }}</h1>
+  </div>
+</header>
+<form method="post" class="tarjeta formulario" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="campo {{ 'con-error' if errores.nombre }}">
+    <label for="f-nombre">Nombre *</label>
+    <input id="f-nombre" name="nombre" value="{{ valores.get('nombre', '') }}" maxlength="120" required>
+    {% if errores.nombre %}<small class="error">{{ errores.nombre }}</small>{% endif %}
+  </div>
+  <div class="campo {{ 'con-error' if errores.email }}">
+    <label for="f-email">Email *</label>
+    <input id="f-email" type="email" name="email" value="{{ valores.get('email', '') }}" maxlength="190" required autocomplete="off">
+    {% if errores.email %}<small class="error">{{ errores.email }}</small>{% endif %}
+  </div>
+  <div class="campo {{ 'con-error' if errores.rol }}">
+    <label for="f-rol">Rol</label>
+    <select id="f-rol" name="rol">
+      {% for r in roles %}<option value="{{ r }}" {{ 'selected' if valores.get('rol') == r }}>{{ r | capitalize }}</option>{% endfor %}
+    </select>
+    {% if errores.rol %}<small class="error">{{ errores.rol }}</small>{% else %}<small>Admin: todo. Editor: crea y edita, no borra.</small>{% endif %}
+  </div>
+  <div class="campo {{ 'con-error' if errores.activo }}">
+    <label class="check"><input type="checkbox" name="activo" value="1" {{ 'checked' if valores.get('activo') and valores.get('activo') != 'False' }}> Activo</label>
+    {% if errores.activo %}<small class="error">{{ errores.activo }}</small>{% endif %}
+  </div>
+  <div class="campo {{ 'con-error' if errores.password }}">
+    <label for="f-password">Contraseña{{ ' nueva' if objetivo }}{{ ' *' if not objetivo }}</label>
+    <input id="f-password" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="256">
+    {% if errores.password %}<small class="error">{{ errores.password }}</small>{% else %}<small>Mínimo 12 caracteres{{ '. Déjala vacía para no cambiarla' if objetivo }}.</small>{% endif %}
+  </div>
+  <div class="campo {{ 'con-error' if errores.password2 }}">
+    <label for="f-password2">Repite la contraseña</label>
+    <input id="f-password2" type="password" name="password2" autocomplete="new-password" maxlength="256">
+    {% if errores.password2 %}<small class="error">{{ errores.password2 }}</small>{% endif %}
+  </div>
+  <div class="botones">
+    <button type="submit" class="boton primario">Guardar</button>
+    <a class="boton" href="/admin/usuarios">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,67 @@
+# Producción en el VPS (/opt/carpinteria): Caddy (HTTPS) + app + MariaDB.
+# Lo copia el despliegue de GitHub Actions; los secretos viven solo en /opt/carpinteria/secrets.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [frontend]
+
+  app:                                  # sin container_name ni ports: permite el despliegue sin cortes
+    image: ghcr.io/rosegold8/carpentry-ai-assistant:${APP_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+      GOOGLE_TOKEN_FILE: /run/secrets/google_oauth_token
+    secrets: [google_oauth_token]
+    networks: [frontend, backend]
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --lower-case-table-names=1
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_DATABASE: Database_Carpentry
+      MARIADB_ROOT_HOST: localhost       # root solo dentro del contenedor
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+      DB_APP_PASSWORD_FILE: /run/secrets/db_app_password
+      DB_MIGRA_PASSWORD_FILE: /run/secrets/db_migra_password
+      DB_BACKUP_PASSWORD_FILE: /run/secrets/db_backup_password
+      DB_HEIDI_PASSWORD_FILE: /run/secrets/db_heidi_password
+    secrets: [db_root_password, db_app_password, db_migra_password, db_backup_password, db_heidi_password]
+    ports:
+      - "127.0.0.1:3307:3306"            # solo para HeidiSQL por túnel SSH
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 10
+
+secrets:
+  google_oauth_token: { file: ./secrets/google_token.json }
+  db_root_password:   { file: ./secrets/db_root_password.txt }
+  db_app_password:    { file: ./secrets/db_app_password.txt }
+  db_migra_password:  { file: ./secrets/db_migra_password.txt }
+  db_backup_password: { file: ./secrets/db_backup_password.txt }
+  db_heidi_password:  { file: ./secrets/db_heidi_password.txt }
+
+networks:
+  frontend: {}
+  backend:
+    ipam:
+      config: [{ subnet: 172.30.0.0/24, gateway: 172.30.0.1 }]
+
+volumes: { db_data: {}, caddy_data: {}, caddy_config: {} }

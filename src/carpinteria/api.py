@@ -5,10 +5,12 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from openai import AuthenticationError, OpenAIError
 from pydantic import BaseModel, Field
 
 from . import config
+from .admin import RUTA_ESTATICOS, cabeceras_admin
 from .admin import router as router_admin
 from .asistente import AsistenteCarpinteria
 from .catalogo import cargar_catalogo
@@ -21,7 +23,11 @@ app = FastAPI(
     description="Responde preguntas del negocio y genera cotizaciones de muebles a medida con IA (Llama vía Groq).",
     version="1.0.0",
 )
+# Panel /admin (MariaDB + Drive). La BD solo se abre al visitar /admin, así que la
+# parte pública sigue respondiendo aunque la base de datos no esté disponible.
+app.mount("/admin/static", StaticFiles(directory=RUTA_ESTATICOS), name="admin_static")
 app.include_router(router_admin)
+app.middleware("http")(cabeceras_admin)
 
 
 # --- Modelos de entrada y salida (Pydantic valida los datos automáticamente) ---

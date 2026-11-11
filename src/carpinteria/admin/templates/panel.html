@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <div>
+    <h1>Hola, {{ usuario.nombre }}</h1>
+    <p class="sub">Resumen del negocio</p>
+  </div>
+  <div class="acciones">
+    <a class="boton primario" href="/admin/presupuestos/nuevo">Nuevo presupuesto</a>
+    <a class="boton" href="/admin/clientes/nuevo">Nuevo cliente</a>
+  </div>
+</header>
+
+<section class="kpis">
+  <a class="tarjeta kpi" href="/admin/clientes">
+    <span class="etiqueta">Clientes</span>
+    <span class="cifra">{{ datos.clientes }}</span>
+  </a>
+  <a class="tarjeta kpi" href="/admin/presupuestos?estado=enviado">
+    <span class="etiqueta">Presupuestos abiertos</span>
+    <span class="cifra">{{ datos.presupuestos_abiertos }}</span>
+    <span class="nota">{{ datos.importe_abierto | numero }} en borrador o enviados</span>
+  </a>
+  <a class="tarjeta kpi" href="/admin/facturas">
+    <span class="etiqueta">Facturado en {{ datos.anio }}</span>
+    <span class="cifra">{{ datos.facturado_anio | numero }}</span>
+    <span class="nota">Sin facturas anuladas</span>
+  </a>
+  <a class="tarjeta kpi {{ 'alerta' if datos.facturas_pendientes }}" href="/admin/facturas?estado=emitida">
+    <span class="etiqueta">Pendiente de cobro</span>
+    <span class="cifra">{{ datos.importe_pendiente | numero }}</span>
+    <span class="nota">{{ datos.facturas_pendientes }} factura(s) emitidas sin pagar</span>
+  </a>
+</section>
+
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Últimos presupuestos</h2>
+    {% if presupuestos %}
+    <div class="tabla-scroll"><table>
+      <thead><tr><th>Número</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th class="num">Total</th></tr></thead>
+      <tbody>
+      {% for p in presupuestos %}
+        <tr>
+          <td><a href="/admin/presupuestos/{{ p.id }}">{{ p.numero }}</a></td>
+          <td>{{ refs_p.cliente_id.get(p.cliente_id, '') }}</td>
+          <td>{{ p.fecha | fecha }}</td>
+          <td><span class="pill estado-{{ p.estado }}">{{ p.estado | capitalize }}</span></td>
+          <td class="num">{{ p.total | numero }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="vacio">Todavía no hay presupuestos.</p>{% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <h2>Stock de materiales</h2>
+    <ul class="stock">
+    {% for s in stock %}
+      <li class="{{ 'bajo' if s.bajo }}">
+        <div><b>{{ s.nombre | capitalize }}</b>{% if s.bajo %} <span class="pill estado-rechazado">Reponer</span>{% endif %}
+          <span class="num suave">{{ s.stock_m2 }} m²</span></div>
+        <progress max="100" value="{{ s.pct }}">{{ s.pct }}%</progress>
+      </li>
+    {% endfor %}
+    </ul>
+    <p class="nota">Del catálogo público (data/catalogo.json).</p>
+  </section>
+</div>
+
+<section class="tarjeta">
+  <h2>Facturas pendientes de cobro</h2>
+  {% if facturas %}
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Número</th><th>Cliente</th><th>Fecha</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for f in facturas %}
+      <tr>
+        <td><a href="/admin/facturas/{{ f.id }}">{{ f.numero }}</a></td>
+        <td>{{ refs_f.cliente_id.get(f.cliente_id, '') }}</td>
+        <td>{{ f.fecha | fecha }}</td>
+        <td class="num">{{ f.total | numero }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="vacio">No hay facturas pendientes.</p>{% endif %}
+</section>
+{% endblock %}
