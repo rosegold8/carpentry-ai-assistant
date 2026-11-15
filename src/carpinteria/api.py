@@ -15,8 +15,10 @@ from .admin import router as router_admin
 from .asistente import AsistenteCarpinteria
 from .catalogo import cargar_catalogo
 
-# Página web (HTML + CSS + JS en un solo archivo) que consume esta misma API.
+# Página web (HTML + CSS + JS en un solo archivo) que consume esta misma API,
+# y sus imágenes (web/static, servidas en /static).
 PAGINA_WEB = Path(__file__).parent / "web" / "index.html"
+ESTATICOS_WEB = Path(__file__).parent / "web" / "static"
 
 app = FastAPI(
     title="Asistente de IA - Carpintería DecoJerry",
@@ -28,6 +30,7 @@ app = FastAPI(
 app.mount("/admin/static", StaticFiles(directory=RUTA_ESTATICOS), name="admin_static")
 app.include_router(router_admin)
 app.middleware("http")(cabeceras_admin)
+app.mount("/static", StaticFiles(directory=ESTATICOS_WEB), name="web_static")
 
 
 # --- Modelos de entrada y salida (Pydantic valida los datos automáticamente) ---
