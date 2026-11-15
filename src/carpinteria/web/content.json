@@ -1,0 +1,127 @@
+{
+  "_nota": "Inventario literal de todo el texto de la web (src/carpinteria/web/index.html en main). Los componentes leen de aquí; no se escribe texto a mano. Las marcas *…* indican el tramo en cursiva (Instrument Serif). Los textos de 'catalogo' no viven aquí: llegan en vivo desde GET /catalogo (data/catalogo.json).",
+  "meta": {
+    "idioma": "es",
+    "titulo": "DecoJerry · Asistente IA",
+    "descripcion": "Asistente de IA para una carpintería: cotizaciones exactas de muebles a medida y respuestas sobre el taller."
+  },
+  "cabecera": {
+    "logo": "DecoJerry",
+    "logo_sub": "Carpintería",
+    "logo_aria": "Inicio",
+    "logo_cursor": "Inicio",
+    "menu_abrir": "Menú",
+    "menu_cerrar": "Cerrar",
+    "menu_cursor": "Menú",
+    "menu_aria": "Menú",
+    "nav_aria": "Secciones",
+    "enlaces": [
+      { "n": "00", "texto": "Inicio", "href": "#inicio" },
+      { "n": "01", "texto": "Asistente", "href": "#asistente" },
+      { "n": "02", "texto": "Maderas", "href": "#maderas-sec" },
+      { "n": "03", "texto": "El taller", "href": "#taller" }
+    ],
+    "enlace_flecha": "↗",
+    "pie_menu_marca": "Carpintería DecoJerry",
+    "pie_menu_enlace": { "texto": "Documentación de la API ↗", "href": "/docs" }
+  },
+  "portada": {
+    "etiqueta": "Taller de muebles a medida",
+    "titular": "Muebles a medida, *cotizados al instante.*",
+    "entradilla": "Pregunta lo que quieras sobre el taller o describe el mueble que necesitas. La IA interpreta tu pedido y calcula el precio exacto con el catálogo: nada de precios inventados.",
+    "scroll": "Desliza para explorar",
+    "scroll_cursor": "Bajar",
+    "indice_aria": "Ir a",
+    "indice": [
+      { "texto": "1. Cotizar", "href": "#asistente" },
+      { "texto": "2. Maderas", "href": "#maderas-sec" },
+      { "texto": "3. El taller", "href": "#taller" }
+    ],
+    "cifras": [
+      { "valor": "{n_maderas}", "etiqueta": "Maderas", "origen": "catalogo: número de materiales" },
+      { "valor": "{stock_total}", "etiqueta": "m² en taller", "origen": "catalogo: suma de stock_m2" },
+      { "valor": "12", "etiqueta": "Meses de garantía" }
+    ],
+    "cifra_vacia": "—"
+  },
+  "asistente": {
+    "etiqueta": "(01) Asistente",
+    "etiqueta_sub": "Cotiza o pregunta, la IA hace el cálculo.",
+    "titular": "Describe tu mueble, *nosotros lo calculamos.*",
+    "pestanas": [
+      { "n": "1.", "texto": "Cotizar mueble" },
+      { "n": "2.", "texto": "Preguntar al taller" }
+    ],
+    "cotizar": {
+      "intro": "Describe el mueble con tus palabras: tipo, madera, medidas y cantidad.",
+      "sugerencias": [
+        "Una mesa de roble de 2 m por 1 m",
+        "Librero de cedro de 1.8 m de alto por 0.9 m de ancho",
+        "4 sillas de pino y una mesa de pino de 1.5 x 0.9 m",
+        "Un closet de nogal de 2.4 x 2 m"
+      ],
+      "campo_label": "Describe tu mueble",
+      "campo_placeholder": "Ej.: quiero una cama de cedro de 2 x 1.6 m",
+      "boton": "Cotizar",
+      "boton_cargando": "Calculando…",
+      "vacio": "Tu cotización aparecerá aquí, con el desglose de madera, mano de obra y días de entrega.",
+      "cargando": "La IA está interpretando tu pedido y calculando el precio…",
+      "error_generico": "Revisa el texto e inténtalo de nuevo.",
+      "item_titulo": "{cantidad} × {producto} de {material}",
+      "item_sub": "{medidas} · entrega en {dias} días",
+      "desglose": ["Madera necesaria", "Costo del material", "Mano de obra", "Precio por pieza"],
+      "unidad_m2": "m²",
+      "total": "Total estimado"
+    },
+    "chat": {
+      "remitente": "Taller",
+      "saludo": "¡Hola! Soy el asistente de la carpintería. Puedo contarte sobre horarios, maderas, garantías o formas de pago. ¿En qué te ayudo?",
+      "sugerencias": [
+        "¿Qué horario tienen los sábados?",
+        "¿Qué madera me recomiendan para exteriores húmedos?",
+        "¿Cuánto anticipo piden?",
+        "¿Tienen garantía?"
+      ],
+      "campo_label": "Tu pregunta",
+      "campo_placeholder": "Escribe tu pregunta…",
+      "boton": "Enviar"
+    }
+  },
+  "maderas": {
+    "etiqueta": "(02) Maderas",
+    "etiqueta_sub": "Pasa el cursor sobre cada una para ver la muestra.",
+    "titular": "Madera *de verdad,* con stock real.",
+    "cargando": "Cargando catálogo…",
+    "error": "No se pudo cargar el catálogo.",
+    "precio_unidad": "por m²",
+    "stock": "{stock} m² en taller",
+    "stock_bajo": " · quedan pocas",
+    "nombre_mdf": "MDF"
+  },
+  "taller": {
+    "etiqueta": "(03) El taller",
+    "etiqueta_sub": "Visítanos o escríbenos.",
+    "titular": "Un taller, *manos reales.*",
+    "datos": [
+      { "clave": "horario", "etiqueta": "Horario" },
+      { "clave": "direccion", "etiqueta": "Dirección" },
+      { "clave": "telefono", "etiqueta": "Teléfono" }
+    ]
+  },
+  "pie": {
+    "marca": "DecoJerry",
+    "nota": "Proyecto de portafolio con datos ficticios · FastAPI · LLM con tool use",
+    "enlace": { "texto": "Documentación de la API ↗", "href": "/docs", "cursor": "API" }
+  },
+  "catalogo": {
+    "_origen": "GET /catalogo → data/catalogo.json (no se duplica aquí)",
+    "campos_mostrados": [
+      "negocio.horario",
+      "negocio.direccion",
+      "negocio.telefono",
+      "negocio.moneda",
+      "negocio.politicas[] (4)",
+      "materiales.{pino,cedro,roble,nogal,mdf}: nombre, descripcion, precio_m2, stock_m2"
+    ]
+  }
+}
