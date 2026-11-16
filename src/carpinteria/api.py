@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from . import config
 from .admin import RUTA_ESTATICOS, cabeceras_admin
 from .admin import router as router_admin
+from .agentes.web import router as router_agentes
 from .asistente import AsistenteCarpinteria
 from .catalogo import cargar_catalogo
 
@@ -29,6 +30,8 @@ app = FastAPI(
 # parte pública sigue respondiendo aunque la base de datos no esté disponible.
 app.mount("/admin/static", StaticFiles(directory=RUTA_ESTATICOS), name="admin_static")
 app.include_router(router_admin)
+# Vista de los logs .md de los agentes: solo con AGENTES_LOGS_WEB=true y desde localhost.
+app.include_router(router_agentes)
 app.middleware("http")(cabeceras_admin)
 app.mount("/static", StaticFiles(directory=ESTATICOS_WEB), name="web_static")
 
