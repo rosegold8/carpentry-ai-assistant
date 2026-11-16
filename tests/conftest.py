@@ -168,6 +168,17 @@ def drive_falso(monkeypatch):
 
 # --- Base de conocimiento (RAG): carpeta temporal y embeddings sin red ---
 
+@pytest.fixture(autouse=True)
+def sin_modelo_real(monkeypatch):
+    """Ninguna prueba carga (ni descarga) el modelo real de embeddings: si lo intenta, falla."""
+    from carpinteria.rag import embedder as embeddings
+
+    def prohibido(self, textos):
+        raise AssertionError("Una prueba intentó usar el modelo real de embeddings; usa la fixture `conocimiento`.")
+
+    monkeypatch.setattr(embeddings.FastEmbedEmbedder, "embed", prohibido)
+
+
 @pytest.fixture
 def conocimiento(db, tmp_path, monkeypatch):
     """RAG de pruebas: data/knowledge en una carpeta temporal y FakeEmbedder en vez del modelo real."""
