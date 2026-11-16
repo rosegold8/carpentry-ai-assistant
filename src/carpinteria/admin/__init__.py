@@ -11,13 +11,13 @@ RUTA_ESTATICOS = Path(__file__).resolve().parent / "static"
 
 router = APIRouter(prefix="/admin", include_in_schema=False)
 
-# El orden importa: las rutas fijas (/login, /usuarios, /archivos) van antes que
+# El orden importa: las rutas fijas (/login, /usuarios, /conocimiento, /archivos) van antes que
 # las genéricas /{recurso}/... del CRUD.
-from .rutas import auth, crud, documentos, panel, usuarios  # noqa: E402
+from .rutas import auth, conocimiento, crud, documentos, panel, usuarios  # noqa: E402
 
 # /admin (ruta vacía) no se puede incluir desde un sub-router sin prefijo: se añade aquí.
 router.add_api_route("", panel.panel, methods=["GET"])
-for _modulo in (auth, usuarios, documentos, crud):
+for _modulo in (auth, usuarios, conocimiento, documentos, crud):
     router.include_router(_modulo.router)
 
 from .cabeceras import cabeceras_admin  # noqa: E402

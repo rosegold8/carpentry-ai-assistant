@@ -25,6 +25,8 @@
           <a href="/admin/{{ r.nombre }}" class="{{ 'activo' if ruta == '/admin/' ~ r.nombre or ruta.startswith('/admin/' ~ r.nombre ~ '/') }}">{{ r.titulo }}</a>
         {% endfor %}
       {% endfor %}
+      <span class="grupo">Asistente</span>
+      <a href="/admin/conocimiento" class="{{ 'activo' if ruta.startswith('/admin/conocimiento') }}">Base de conocimiento</a>
       <span class="grupo">Acceso</span>
       <a href="/admin/usuarios" class="{{ 'activo' if ruta.startswith('/admin/usuarios') }}">Usuarios</a>
     </nav>
