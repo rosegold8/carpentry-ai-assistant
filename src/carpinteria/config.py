@@ -42,3 +42,15 @@ DRIVE_ROOT_FOLDER_ID = os.getenv("DRIVE_ROOT_FOLDER_ID", "")
 GOOGLE_TOKEN_FILE = os.getenv("GOOGLE_TOKEN_FILE", "secrets/google_token.json")
 DRIVE_MAX_MB = int(os.getenv("DRIVE_MAX_MB", "20"))
 DRIVE_BACKUP_DIAS = int(os.getenv("DRIVE_BACKUP_DIAS", "30"))  # copias de la BD que se guardan en Drive
+
+# --- Base de conocimiento (RAG) ---
+# Modelo local de embeddings (fastembed/ONNX, multilingüe). "fake" usa un embedder
+# determinista sin red, pensado para pruebas y desarrollo.
+RAG_EMBEDDING_MODEL = os.getenv("RAG_EMBEDDING_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+RAG_MODEL_CACHE = os.getenv("RAG_MODEL_CACHE", "")  # carpeta del modelo descargado; vacío = la de fastembed
+RAG_KNOWLEDGE_DIR = os.getenv("RAG_KNOWLEDGE_DIR", "data/knowledge")  # relativa a la raíz del repo o absoluta
+RAG_TOP_K = int(os.getenv("RAG_TOP_K", "4"))  # fragmentos que se devuelven por consulta
+RAG_MIN_SIMILITUD = float(os.getenv("RAG_MIN_SIMILITUD", "0.3"))  # coseno mínimo para dar un fragmento por relevante
+RAG_CHUNK_TOKENS = int(os.getenv("RAG_CHUNK_TOKENS", "400"))  # tamaño aproximado de cada fragmento
+RAG_CHUNK_SOLAPE = int(os.getenv("RAG_CHUNK_SOLAPE", "40"))  # tokens que se repiten entre fragmentos seguidos
+RAG_MAX_MB = int(os.getenv("RAG_MAX_MB", "5"))  # tamaño máximo de un documento subido desde /admin
