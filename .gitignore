@@ -25,3 +25,9 @@ backups/
 arbol.txt
 repo-info.*
 clientescry.sqbpro
+
+# Equipo de agentes: conversaciones (.md), expedientes, presupuestos y bandeja
+# de salida contienen datos de clientes. Nunca se suben.
+logs/
+datos_privados/
+bandeja_salida/
