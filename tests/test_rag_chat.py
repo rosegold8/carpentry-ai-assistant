@@ -2,8 +2,10 @@
 
 import json
 
+import pytest
 from sqlalchemy.exc import OperationalError
 
+from carpinteria import config
 from carpinteria import db as modulo_db
 from carpinteria.admin.modelos import ConsultaConocimiento
 from carpinteria.asistente import AsistenteCarpinteria
@@ -21,6 +23,11 @@ La garantía cubre defectos de fabricación durante doce meses: uniones, herraje
 ## Qué no cubre
 No cubre golpes, humedad ni el desgaste normal por el uso.
 """
+
+
+@pytest.fixture(autouse=True)
+def fragmentos_pequenos(monkeypatch):
+    monkeypatch.setattr(config, "RAG_CHUNK_TOKENS", 26)  # 20 palabras por fragmento: cada sección va aparte
 
 
 def _indexar(db, conocimiento, **documentos):
@@ -131,7 +138,8 @@ def test_si_la_bd_no_responde_el_chat_sigue(conocimiento, monkeypatch, cliente_f
 
 # --- Regla de oro: los precios solo salen de calcular_precio ---
 
-def test_la_cotizacion_solo_usa_la_funcion_de_precios(db, conocimiento, cliente_falso):
+def test_la_cotizacion_solo_usa_la_funcion_de_precios(db, conocimiento, cliente_falso, monkeypatch):
+    monkeypatch.setattr(config, "RAG_CHUNK_TOKENS", 120)  # el documento entero en un fragmento
     _indexar(db, conocimiento, maderas_md="# Maderas\n\n## Roble\nUna mesa de roble cuesta 999 USD y "
                                           "el tablero sale a $ 1.250,50 por metro. Entrega en 10 días, anticipo del 50%.")
     cliente = cliente_falso([

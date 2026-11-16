@@ -93,11 +93,11 @@
   {% if prueba is not none %}
     {% if prueba %}
     <div class="tabla-scroll"><table>
-      <thead><tr><th class="num">Puntuación</th><th>Documento</th><th>Sección</th><th>Fragmento</th></tr></thead>
+      <thead><tr><th class="num">Similitud</th><th>Documento</th><th>Sección</th><th>Fragmento</th></tr></thead>
       <tbody>
       {% for p in prueba %}
         <tr>
-          <td class="num">{{ '%.3f' | format(p.r.puntuacion) }}
+          <td class="num">{{ '%.3f' | format(p.r.similitud) }}
             <span class="pill {{ 'estado-aceptado' if p.relevante else 'estado-rechazado' }}">{{ 'Se envía' if p.relevante else 'Bajo el umbral' }}</span></td>
           <td>{{ p.r.fuente }}</td>
           <td>{{ p.r.seccion or '—' }}</td>
@@ -106,7 +106,7 @@
       {% endfor %}
       </tbody>
     </table></div>
-    <p class="nota">Solo los fragmentos con puntuación ≥ {{ umbral }} llegan al asistente (los {{ top_k }} mejores). Las pruebas no cuentan en los indicadores.</p>
+    <p class="nota">Solo los fragmentos con similitud ≥ {{ umbral }} llegan al asistente (los {{ top_k }} primeros de esta lista, que ya está en el orden final). Las pruebas no cuentan en los indicadores.</p>
     {% else %}<p class="vacio">No hay ningún fragmento indexado con el modelo actual.</p>{% endif %}
   {% endif %}
   <p class="nota">Modelo de embeddings: {{ modelo }}</p>

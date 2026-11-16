@@ -1,24 +1,32 @@
 """Fase 2 del RAG: troceado por encabezados e ingesta incremental."""
 
+import pytest
+
+from carpinteria import config
 from carpinteria.admin.modelos import ChunkConocimiento, DocumentoConocimiento
 from carpinteria.rag.chunking import contar_tokens, trocear
 from carpinteria.rag.ingesta import reindexar
 
 DOC = """# Acabados y barnices
 
-Texto de introducción.
+Texto de introducción sobre los acabados que aplicamos en el taller a cada mueble.
 
 ## Barnices
 
 ### Interior
-Barniz al agua, sin olor.
+Barniz al agua, sin olor, pensado para los muebles de interior de la casa.
 
 ### Exterior
-Barniz marino con filtro solar.
+Barniz marino con filtro solar para muebles que van a estar al aire libre.
 
 ## Aceites
-Aceite de linaza para tablas de cocina.
+Aceite de linaza para tablas de cocina y otras piezas en contacto con alimentos.
 """
+
+
+@pytest.fixture(autouse=True)
+def fragmentos_pequenos(monkeypatch):
+    monkeypatch.setattr(config, "RAG_CHUNK_TOKENS", 26)  # 20 palabras por fragmento: cada sección de DOC va aparte
 
 
 class EmbedderEspia:
@@ -39,8 +47,20 @@ def test_trocear_separa_por_encabezados_y_guarda_la_ruta_de_seccion():
 
     assert titulo == "Acabados y barnices"
     assert [f.seccion for f in fragmentos] == ["", "Barnices > Interior", "Barnices > Exterior", "Aceites"]
-    assert fragmentos[2].texto == "Barniz marino con filtro solar."
+    assert fragmentos[2].texto == "Barniz marino con filtro solar para muebles que van a estar al aire libre."
     assert all("#" not in f.texto for f in fragmentos)
+
+
+def test_trocear_agrupa_secciones_cortas_hasta_llenar_el_fragmento():
+    # Con sitio de sobra, las secciones pequeñas viajan juntas y cada una conserva su encabezado.
+    _, fragmentos = trocear(DOC, "acabados.md", max_tokens=400)
+
+    assert len(fragmentos) == 1
+    assert fragmentos[0].seccion == "Barnices > Interior / Barnices > Exterior / Aceites"
+    assert "Exterior\nBarniz marino" in fragmentos[0].texto and "Aceites\nAceite de linaza" in fragmentos[0].texto
+    # Con sitio para dos secciones, se agrupan de dos en dos.
+    _, pares = trocear(DOC, "acabados.md", max_tokens=40)
+    assert [f.seccion for f in pares] == ["Barnices > Interior", "Barnices > Exterior / Aceites"]
 
 
 def test_trocear_sin_encabezados_usa_el_nombre_como_titulo():

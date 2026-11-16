@@ -97,7 +97,28 @@ def trocear(texto: str, nombre: str, max_tokens: int | None = None,
     solape = min(int(solape_tokens / TOKENS_POR_PALABRA), max_palabras // 2)
 
     titulo, secciones = _secciones(texto.replace("\r\n", "\n"))
-    fragmentos = [Fragmento(seccion, trozo)
-                  for seccion, cuerpo in secciones if cuerpo
-                  for trozo in _partir(cuerpo, max_palabras, solape)]
+    fragmentos: list[Fragmento] = []
+    grupo: list[tuple[str, str]] = []  # secciones cortas seguidas que caben juntas en un fragmento
+
+    def cerrar_grupo() -> None:
+        if grupo:
+            nombres = [seccion for seccion, _ in grupo if seccion]
+            # Cada sección conserva su encabezado dentro del texto, para no perder de qué habla.
+            cuerpos = [f"{seccion.split(' > ')[-1]}\n{cuerpo}" if seccion and len(grupo) > 1 else cuerpo
+                       for seccion, cuerpo in grupo]
+            fragmentos.append(Fragmento(" / ".join(nombres), "\n\n".join(cuerpos)))
+            grupo.clear()
+
+    for seccion, cuerpo in secciones:
+        if not cuerpo:
+            continue
+        palabras = len(cuerpo.split())
+        if palabras > max_palabras:  # sección larga: se reparte ella sola en varios fragmentos
+            cerrar_grupo()
+            fragmentos.extend(Fragmento(seccion, trozo) for trozo in _partir(cuerpo, max_palabras, solape))
+            continue
+        if sum(len(c.split()) for _, c in grupo) + palabras > max_palabras:
+            cerrar_grupo()
+        grupo.append((seccion, cuerpo))
+    cerrar_grupo()
     return titulo or _titulo_por_defecto(nombre), fragmentos

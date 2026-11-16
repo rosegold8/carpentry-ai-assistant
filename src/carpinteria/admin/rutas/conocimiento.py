@@ -43,8 +43,9 @@ def _probar(db, consulta: str) -> list[dict]:
     """Fragmentos más parecidos a la consulta, también los que no llegan al umbral (no se registra)."""
     embedder = embeddings.obtener_embedder()
     vector = embedder.embed([consulta])[0]
-    return [{"r": r, "relevante": r.puntuacion >= config.RAG_MIN_SIMILITUD}
-            for r in almacen.buscar_similares(db, vector, embedder.nombre, busqueda.K_MAXIMO)]
+    return [{"r": r, "relevante": r.similitud >= config.RAG_MIN_SIMILITUD}
+            for r in almacen.buscar_similares(db, vector, embedder.nombre, busqueda.K_MAXIMO,
+                                              consulta=consulta, peso_lexico=config.RAG_PESO_LEXICO)]
 
 
 @router.get("/conocimiento")

@@ -50,7 +50,11 @@ RAG_EMBEDDING_MODEL = os.getenv("RAG_EMBEDDING_MODEL", "sentence-transformers/pa
 RAG_MODEL_CACHE = os.getenv("RAG_MODEL_CACHE", "")  # carpeta del modelo descargado; vacío = la de fastembed
 RAG_KNOWLEDGE_DIR = os.getenv("RAG_KNOWLEDGE_DIR", "data/knowledge")  # relativa a la raíz del repo o absoluta
 RAG_TOP_K = int(os.getenv("RAG_TOP_K", "4"))  # fragmentos que se devuelven por consulta
-RAG_MIN_SIMILITUD = float(os.getenv("RAG_MIN_SIMILITUD", "0.3"))  # coseno mínimo para dar un fragmento por relevante
-RAG_CHUNK_TOKENS = int(os.getenv("RAG_CHUNK_TOKENS", "400"))  # tamaño aproximado de cada fragmento
-RAG_CHUNK_SOLAPE = int(os.getenv("RAG_CHUNK_SOLAPE", "40"))  # tokens que se repiten entre fragmentos seguidos
+RAG_MIN_SIMILITUD = float(os.getenv("RAG_MIN_SIMILITUD", "0.35"))  # coseno mínimo para dar un fragmento por relevante
+# Búsqueda híbrida: cuánto suma al ranking que el fragmento contenga las palabras de la consulta (0 = solo vectores).
+RAG_PESO_LEXICO = float(os.getenv("RAG_PESO_LEXICO", "0.2"))
+# Tamaño aproximado de cada fragmento. El modelo por defecto solo lee los primeros 128 tokens de un texto,
+# así que fragmentos mayores se vectorizarían a medias; con un modelo de ventana larga se puede subir a 300-500.
+RAG_CHUNK_TOKENS = int(os.getenv("RAG_CHUNK_TOKENS", "120"))
+RAG_CHUNK_SOLAPE = int(os.getenv("RAG_CHUNK_SOLAPE", "20"))  # tokens que se repiten entre fragmentos seguidos
 RAG_MAX_MB = int(os.getenv("RAG_MAX_MB", "5"))  # tamaño máximo de un documento subido desde /admin

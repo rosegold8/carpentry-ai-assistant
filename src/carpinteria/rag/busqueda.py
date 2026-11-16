@@ -53,10 +53,11 @@ def buscar(db, consulta: str, k: int | None = None, umbral: float | None = None,
     k = max(1, min(int(config.RAG_TOP_K if k is None else k), K_MAXIMO))
     umbral = config.RAG_MIN_SIMILITUD if umbral is None else umbral
     embedder = embeddings.obtener_embedder()
-    resultados = almacen.buscar_similares(db, embedder.embed([consulta])[0], embedder.nombre, k, umbral)
+    resultados = almacen.buscar_similares(db, embedder.embed([consulta])[0], embedder.nombre, k, umbral,
+                                          consulta=consulta, peso_lexico=config.RAG_PESO_LEXICO)
     if registrar:
         db.add(ConsultaConocimiento(consulta=consulta[:300], resultados=len(resultados),
-                                    mejor_puntuacion=resultados[0].puntuacion if resultados else None))
+                                    mejor_puntuacion=max(r.similitud for r in resultados) if resultados else None))
         db.commit()
     return resultados
 
@@ -76,7 +77,7 @@ def consultar(query: str, k: int | None = None) -> dict:
         "encontrado": True,
         "aviso": AVISO,
         "fragmentos": [
-            {"fuente": r.fuente, "titulo": r.titulo, "seccion": r.seccion, "puntuacion": r.puntuacion,
+            {"fuente": r.fuente, "titulo": r.titulo, "seccion": r.seccion, "puntuacion": r.similitud,
              "texto": ocultar_precios(r.texto)}
             for r in resultados
         ],
