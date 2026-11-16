@@ -68,6 +68,22 @@ def consultar_stock(material: str) -> dict:
     }
 
 
+def search_knowledge_base(query: str, k: int | None = None) -> dict:
+    """Busca en la base de conocimiento del taller (RAG) los fragmentos más relevantes.
+
+    Devuelve texto con su fuente, nunca precios: los importes que haya en los
+    documentos se ocultan y las cotizaciones siguen saliendo de calcular_precio.
+    """
+    if not isinstance(query, str) or len(query.strip()) < 3:
+        raise ErrorHerramienta("La consulta debe ser un texto de al menos 3 caracteres.")
+    if k is not None and (isinstance(k, bool) or not isinstance(k, int)):
+        raise ErrorHerramienta("k debe ser un número entero.")
+    # Import perezoso: numpy y la base de datos solo se cargan si el modelo usa esta herramienta.
+    from .rag import busqueda
+
+    return busqueda.consultar(query, k)
+
+
 # Esquemas de las herramientas. Más abajo se envuelven en el formato `tools`
 # de la API de OpenAI, que entienden Groq, Gemini, OpenRouter, Ollama, etc.
 _ESQUEMAS = [
@@ -100,6 +116,23 @@ _ESQUEMAS = [
             "required": ["material"],
         },
     },
+    {
+        "name": "search_knowledge_base",
+        "description": (
+            "Busca en la base de conocimiento de la carpintería: tipos de madera, acabados y barnices, "
+            "plazos y proceso de pedido, garantía y devoluciones, formas de pago, cuidado y mantenimiento "
+            "de muebles y preguntas frecuentes. Úsala cuando el catálogo no baste para responder. "
+            "No sirve para precios: para eso está calcular_precio."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Lo que se quiere saber, en español y con palabras clave. Ejemplo: 'cuidado de una mesa de roble barnizada'."},
+                "k": {"type": "integer", "description": "Número de fragmentos a recuperar (1 a 8). Por defecto 4."},
+            },
+            "required": ["query"],
+        },
+    },
 ]
 
 HERRAMIENTAS = [{"type": "function", "function": esquema} for esquema in _ESQUEMAS]
@@ -108,6 +141,7 @@ HERRAMIENTAS = [{"type": "function", "function": esquema} for esquema in _ESQUEM
 _FUNCIONES = {
     "calcular_precio": calcular_precio,
     "consultar_stock": consultar_stock,
+    "search_knowledge_base": search_knowledge_base,
 }
 
 
