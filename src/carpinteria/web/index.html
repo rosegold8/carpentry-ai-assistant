@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DecoJerry · Asistente IA</title>
 <meta name="description" content="Asistente de IA para una carpintería: cotizaciones exactas de muebles a medida y respuestas sobre el taller.">
-<meta name="theme-color" content="#0C0C0B">
+<meta name="theme-color" content="#1B120B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <style>
   /* Tokens según docs/design-tokens.md. Referencia de estilo: editorial oscuro con animación guiada por scroll. */
   :root {
-    --ink: #0C0C0B; --ink-2: #151514; --ink-3: #1F1F1D;
+    --ink: #1B120B; --ink-2: #231810; --ink-3: #2E2016;
+    /* Veta de madera sutil: ruido estirado en horizontal, se superpone al marrón de fondo. */
+    --wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.09' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.82 0 0 0 0 0.6 0 0 0 0 0.38 0 0 0 0.3 -0.115'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
     --bone: #ECEAE4; --bone-2: #C9C6BE; --mute: #8C8A84; --dim: #3B3A36;
     --line: rgba(236, 234, 228, .14); --line-2: rgba(236, 234, 228, .28);
     --ok: #3CCF7D; --accent: #C8914F; --warn: #E6A24A; --danger: #E0705A;
@@ -26,7 +29,7 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--ink); }
-  body { margin: 0; background: var(--ink); color: var(--bone); font: 300 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body { margin: 0; background: var(--wood) 0 0 / 600px 600px, var(--ink); color: var(--bone); font: 300 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   h1, h2, h3, p { margin: 0; }
   a { color: inherit; }
   em { font-family: var(--serif); font-style: italic; font-weight: 400; }
@@ -38,7 +41,7 @@
 
   /* --- Barra superior --- */
   .top { position: fixed; inset: 0 0 auto 0; z-index: 80; height: var(--nav-h); color: var(--bone); transition: background .45s var(--e-out), border-color .45s; border-bottom: 1px solid transparent; }
-  .top.solid { background: rgba(12, 12, 11, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: var(--line); }
+  .top.solid { background: rgba(27, 18, 11, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: var(--line); }
   .top-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--nav-h); }
   .logo { display: flex; align-items: baseline; gap: 12px; text-decoration: none; min-width: 0; }
   .logo b { font-size: 1.4rem; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
@@ -51,7 +54,7 @@
   .menu-btn[aria-expanded="true"] .burger i:last-child { transform: translateY(-3.25px) rotate(-45deg); }
 
   /* --- Menú a pantalla completa --- */
-  .overlay { position: fixed; inset: 0; z-index: 70; background: var(--ink); color: var(--bone); display: grid; align-items: center; clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .8s var(--e-io), visibility 0s .8s; }
+  .overlay { position: fixed; inset: 0; z-index: 70; background: var(--wood) 0 0 / 600px 600px, var(--ink); color: var(--bone); display: grid; align-items: center; clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .8s var(--e-io), visibility 0s .8s; }
   .overlay.open { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path .8s var(--e-io), visibility 0s; }
   .overlay::before { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .05; pointer-events: none; }
   .overlay nav { position: relative; display: grid; gap: 2px; padding: 110px 0 40px; }
@@ -68,7 +71,7 @@
   .planks { position: absolute; inset: -4%; z-index: -2; background: var(--ink) url("/static/portada-cocina-2.jpg") 60% 45% / cover no-repeat; transition: transform .9s var(--e-out); will-change: transform; }
   .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
       radial-gradient(640px circle at var(--mx, 70%) var(--my, 40%), rgba(200, 145, 79, .16), transparent 65%),
-      linear-gradient(180deg, rgba(12, 12, 11, .6) 0%, rgba(12, 12, 11, .7) 45%, var(--ink) 100%); }
+      linear-gradient(180deg, rgba(27, 18, 11, .6) 0%, rgba(27, 18, 11, .7) 45%, var(--ink) 100%); }
   .hero-body { padding-top: 140px; padding-bottom: 40px; opacity: calc(1 - var(--p, 0) * 1.4); transform: translate3d(0, calc(var(--p, 0) * -80px), 0); will-change: transform, opacity; }
   .hero .label { display: inline-flex; align-items: center; gap: 12px; color: var(--bone-2); }
   .hero .label::before { content: ""; width: 28px; height: 1px; background: currentColor; }
@@ -95,7 +98,7 @@
   .side-label small { display: block; margin-top: 10px; font-size: .8rem; color: var(--mute); max-width: 22ch; }
   h2.title { font-size: clamp(2.6rem, 5.8vw, 5.2rem); font-weight: 300; line-height: .98; letter-spacing: -.05em; max-width: 16ch; }
   h2.title em { letter-spacing: -.02em; color: var(--accent); }
-  .block.alt { background: var(--ink-2); }
+  .block.alt { background: var(--wood) 0 300px / 600px 600px, var(--ink-2); }
 
   /* --- Pestañas numeradas --- */
   .tabs { display: flex; gap: clamp(20px, 4vw, 52px); margin: 48px 0 0; border-bottom: 1px solid var(--line); }
@@ -180,6 +183,40 @@
   .sample.on { opacity: 1; scale: 1; }
   .sample::after { content: attr(data-name); position: absolute; left: 14px; bottom: 12px; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: rgba(255, 255, 255, .92); mix-blend-mode: difference; }
 
+  /* --- Proyectos en 3D --- */
+  .projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 36px); margin-top: 56px; }
+  .project { display: flex; flex-direction: column; min-width: 0; }
+  .viewer { position: relative; aspect-ratio: 4 / 5; background: radial-gradient(120% 90% at 50% 20%, var(--ink-3), var(--ink-2)); border: 1px solid var(--line); overflow: hidden; transition: border-color .45s var(--e-out); }
+  .project:hover .viewer { border-color: var(--line-2); }
+  .viewer model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; --progress-bar-color: var(--accent); --progress-bar-height: 2px; cursor: grab; }
+  .viewer model-viewer:active { cursor: grabbing; }
+  .viewer-hint { position: absolute; left: 14px; bottom: 12px; font-size: .64rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); pointer-events: none; }
+  .viewer-reset { position: absolute; right: 10px; top: 10px; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(27, 18, 11, .6); color: var(--bone-2); font: 500 .68rem var(--font); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .35s var(--e-out), color .35s, border-color .35s; }
+  .viewer-reset:hover { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+  .project-n { margin-top: 20px; font-size: .72rem; font-weight: 500; letter-spacing: .14em; color: var(--accent); }
+  .project h3 { margin-top: 8px; font-size: clamp(1.4rem, 2.2vw, 2rem); font-weight: 300; letter-spacing: -.04em; line-height: 1.1; }
+  .project p { margin-top: 10px; font-size: .92rem; color: var(--bone-2); max-width: 44ch; }
+  .project-meta { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+
+  /* --- Portafolio (flipbook) --- */
+  .book-shell { margin-top: 56px; }
+  .book-stage { position: relative; width: min(100%, calc((100svh - 200px) * 2.83)); margin: 0 auto; outline: none; }
+  .book-stage:focus-visible { outline: 1px solid var(--accent); outline-offset: 10px; }
+  .book { width: 100%; aspect-ratio: 2.83 / 1; }
+  .book.portrait { aspect-ratio: 1.415 / 1; }
+  .book .page { background: var(--bone); overflow: hidden; }
+  .book-stage:not(.listo) .page { position: absolute; inset: 0; visibility: hidden; }
+  .book .page img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+  .book-wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); border: 1px solid var(--line); }
+  .book-stage.listo .book-wait { display: none; }
+  .book-bar { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .book-bar button, .book-bar a { height: 40px; min-width: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--bone-2); font: 500 .7rem var(--font); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .35s var(--e-out), color .35s, border-color .35s; }
+  .book-bar button:hover, .book-bar a:hover { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+  .book-bar button:disabled { opacity: .35; pointer-events: none; }
+  .book-count { min-width: 9ch; text-align: center; font-size: .78rem; letter-spacing: .12em; color: var(--bone); font-variant-numeric: tabular-nums; }
+  .book-shell:fullscreen { display: flex; flex-direction: column; justify-content: center; padding: 24px; background: var(--ink); }
+  .book-shell:fullscreen .book-stage { width: min(100%, calc((100vh - 120px) * 2.83)); }
+
   /* --- El taller --- */
   .figure { position: relative; height: clamp(260px, 42vw, 560px); margin-top: 56px; overflow: hidden; }
   .figure-img { position: absolute; left: 0; right: 0; top: -15%; bottom: -15%; background: var(--ink-3) url("/static/portada-cocina-2.jpg") 50% 50% / cover no-repeat; transform: translate3d(0, calc((var(--q, .5) - .5) * 30%), 0); will-change: transform; }
@@ -193,7 +230,7 @@
   .policies li::before { content: "0" counter(p); font-size: .72rem; font-weight: 500; letter-spacing: .14em; padding-top: 5px; color: var(--accent); }
 
   /* --- Pie --- */
-  footer { background: var(--ink); color: var(--bone); padding: 72px 0 28px; overflow: hidden; position: relative; border-top: 1px solid var(--line); }
+  footer { background: var(--wood) 0 0 / 600px 600px, var(--ink); color: var(--bone); padding: 72px 0 28px; overflow: hidden; position: relative; border-top: 1px solid var(--line); }
   .foot-mark { font-size: clamp(3rem, 13.5vw, 13rem); line-height: .85; font-weight: 300; letter-spacing: -.07em; white-space: nowrap; text-align: center; color: transparent; -webkit-text-stroke: 1px var(--line-2); background: radial-gradient(320px circle at var(--mx, -400px) var(--my, 50%), var(--accent), transparent 70%); -webkit-background-clip: text; background-clip: text; user-select: none; }
   .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .8rem; color: var(--mute); }
   .foot-row a { text-decoration: none; color: var(--bone-2); background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size .5s var(--e-out), color .3s; }
@@ -226,6 +263,7 @@
     .wood-desc { grid-column: 2 / -1; grid-row: 2; }
     .wood-stock { grid-column: 2 / -1; }
     .hero-bar { grid-template-columns: 1fr; gap: 18px; }
+    .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hero-index { justify-content: flex-start; }
   }
   @media (max-width: 640px) {
@@ -235,7 +273,7 @@
     .composer .btn { align-self: flex-start; }
     .tabs { gap: 20px; }
     .tab { font-size: .68rem; }
-    .info-grid, .policies { grid-template-columns: minmax(0, 1fr); }
+    .info-grid, .policies, .projects { grid-template-columns: minmax(0, 1fr); }
     .info-cell + .info-cell { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
     .stat + .stat { padding-left: 12px; }
     .msg { max-width: 94%; }
@@ -274,7 +312,9 @@
       <a href="#inicio" style="--i:0"><small>00</small>Inicio<em>↗</em></a>
       <a href="#asistente" style="--i:1"><small>01</small>Asistente<em>↗</em></a>
       <a href="#maderas-sec" style="--i:2"><small>02</small>Maderas<em>↗</em></a>
-      <a href="#taller" style="--i:3"><small>03</small>El taller<em>↗</em></a>
+      <a href="#proyectos" style="--i:3"><small>03</small>Proyectos<em>↗</em></a>
+      <a href="#portafolio" style="--i:4"><small>04</small>Portafolio<em>↗</em></a>
+      <a href="#taller" style="--i:5"><small>05</small>El taller<em>↗</em></a>
     </nav>
     <div class="overlay-foot"><span>Carpintería DecoJerry</span><a href="/docs">Documentación de la API ↗</a></div>
   </div>
@@ -291,7 +331,7 @@
       <div class="hero-bar">
         <a class="scroll-cue" href="#asistente" data-cursor="Bajar"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>Desliza para explorar</a>
         <nav class="hero-index" aria-label="Ir a">
-          <a href="#asistente">1. Cotizar</a><a href="#maderas-sec">2. Maderas</a><a href="#taller">3. El taller</a>
+          <a href="#asistente">1. Cotizar</a><a href="#maderas-sec">2. Maderas</a><a href="#proyectos">3. Proyectos</a><a href="#portafolio">4. Portafolio</a><a href="#taller">5. El taller</a>
         </nav>
         <div class="hero-stats">
           <div class="stat-h"><b id="h-maderas">—</b><span>Maderas</span></div>
@@ -363,10 +403,94 @@
     </div>
   </section>
 
+  <!-- ===== Proyectos en 3D ===== -->
+  <section class="block" id="proyectos">
+    <div class="wrap block-grid">
+      <div class="side-label rv"><span class="label">(03) Proyectos</span><small>Gira cada mueble para verlo por todos sus lados.</small></div>
+      <div>
+        <h2 class="title rv" data-split>Tres proyectos, <em>en tres dimensiones.</em></h2>
+        <div class="projects">
+          <article class="project rv">
+            <div class="viewer">
+              <model-viewer src="/static/proyectos/armario/modelo.glb?v=2" poster="/static/proyectos/armario/render.webp?v=2" alt="Modelo 3D: Armario de puertas corredizas" camera-controls touch-action="pan-y" camera-orbit="-35deg 72deg auto" min-camera-orbit="auto 5deg auto" max-camera-orbit="auto 175deg auto" interpolation-decay="120" shadow-intensity="0.9" shadow-softness="0.9" exposure="1.05" loading="lazy" reveal="auto" interaction-prompt="none"></model-viewer>
+              <button class="viewer-reset" type="button">Reiniciar vista</button>
+              <span class="viewer-hint">Arrastra para girar</span>
+            </div>
+            <span class="project-n">01</span>
+            <h3>Armario de puertas corredizas</h3>
+            <p>Armario de 180 × 50 × 200 cm con dos puertas corredizas, cajonera de cuatro frentes, repisa y perchero interior.</p>
+            <div class="project-meta">Dormitorio · Diseño en Blender</div>
+          </article>
+          <article class="project rv">
+            <div class="viewer">
+              <model-viewer src="/static/proyectos/cocina-isla/modelo.glb?v=2" poster="/static/proyectos/cocina-isla/render.webp?v=2" alt="Modelo 3D: Cocina empotrada con isla" camera-controls touch-action="pan-y" camera-orbit="-35deg 72deg auto" min-camera-orbit="auto 5deg auto" max-camera-orbit="auto 175deg auto" interpolation-decay="120" shadow-intensity="0.9" shadow-softness="0.9" exposure="1.05" loading="lazy" reveal="auto" interaction-prompt="none"></model-viewer>
+              <button class="viewer-reset" type="button">Reiniciar vista</button>
+              <span class="viewer-hint">Arrastra para girar</span>
+            </div>
+            <span class="project-n">02</span>
+            <h3>Cocina empotrada con isla</h3>
+            <p>Cocina en melamina blanco mate con frentes en fórmica blanco alto brillo, sin tiradores, e isla con puertas y gavetones.</p>
+            <div class="project-meta">Cocina · Diseño en Blender</div>
+          </article>
+          <article class="project rv">
+            <div class="viewer">
+              <model-viewer src="/static/proyectos/local-comercial/modelo.glb?v=1" poster="/static/proyectos/local-comercial/render.webp?v=1" alt="Modelo 3D: Mobiliario para local comercial" camera-controls touch-action="pan-y" camera-orbit="-35deg 72deg auto" min-camera-orbit="auto 5deg auto" max-camera-orbit="auto 175deg auto" interpolation-decay="120" shadow-intensity="0.9" shadow-softness="0.9" exposure="1.05" loading="lazy" reveal="auto" interaction-prompt="none"></model-viewer>
+              <button class="viewer-reset" type="button">Reiniciar vista</button>
+              <span class="viewer-hint">Arrastra para girar</span>
+            </div>
+            <span class="project-n">03</span>
+            <h3>Mobiliario para local comercial</h3>
+            <p>Bancos y mesones en MDF de 18 mm con fórmica, barra de 4,25 m y costillas de madera colgadas del techo.</p>
+            <div class="project-meta">Comercial · Diseño en Blender</div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Portafolio (flipbook) ===== -->
+  <section class="block alt" id="portafolio">
+    <div class="wrap block-grid">
+      <div class="side-label rv"><span class="label">(04) Portafolio</span><small>Hojea cinco años de trabajos, página a página.</small></div>
+      <div>
+        <h2 class="title rv" data-split>Nuestro portafolio, <em>hoja por hoja.</em></h2>
+        <div class="book-shell rv" id="book-shell">
+          <div class="book-stage" id="book-stage" tabindex="0" aria-label="Portafolio DecoJerry 2021–2026. Usa las flechas del teclado para pasar las páginas.">
+            <div class="book" id="book">
+            <div class="page" data-density="hard"><img data-src="/static/portafolio/pagina-01.webp" alt="Portafolio, página 1" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-02.webp" alt="Portafolio, página 2" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-03.webp" alt="Portafolio, página 3" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-04.webp" alt="Portafolio, página 4" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-05.webp" alt="Portafolio, página 5" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-06.webp" alt="Portafolio, página 6" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-07.webp" alt="Portafolio, página 7" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-08.webp" alt="Portafolio, página 8" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-09.webp" alt="Portafolio, página 9" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-10.webp" alt="Portafolio, página 10" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-11.webp" alt="Portafolio, página 11" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-12.webp" alt="Portafolio, página 12" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-13.webp" alt="Portafolio, página 13" width="1600" height="1131"></div>
+            <div class="page"><img data-src="/static/portafolio/pagina-14.webp" alt="Portafolio, página 14" width="1600" height="1131"></div>
+            <div class="page" data-density="hard"><img data-src="/static/portafolio/pagina-15.webp" alt="Portafolio, página 15" width="1600" height="1131"></div>
+            </div>
+            <div class="book-wait">Cargando portafolio…</div>
+          </div>
+          <div class="book-bar">
+            <button type="button" id="book-prev" aria-label="Página anterior">←</button>
+            <span class="book-count" id="book-count" aria-live="polite">1 / 15</span>
+            <button type="button" id="book-next" aria-label="Página siguiente">→</button>
+            <button type="button" id="book-full">Pantalla completa</button>
+            <a href="/static/portafolio/portafolio-decojerry.pdf" download>Descargar PDF</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== El taller ===== -->
   <section class="block" id="taller">
     <div class="wrap block-grid">
-      <div class="side-label rv"><span class="label">(03) El taller</span><small>Visítanos o escríbenos.</small></div>
+      <div class="side-label rv"><span class="label">(05) El taller</span><small>Visítanos o escríbenos.</small></div>
       <div>
         <h2 class="title rv" data-split>Un taller, <em>manos reales.</em></h2>
         <div class="figure rv" aria-hidden="true"><div class="figure-img" data-par></div></div>
@@ -598,6 +722,88 @@
     }
   }
   cargarCatalogo();
+
+  // --- Proyectos 3D: el botón devuelve la cámara a su posición inicial ---
+  document.querySelectorAll(".viewer").forEach((caja) => {
+    const visor = caja.querySelector("model-viewer");
+    caja.querySelector(".viewer-reset").addEventListener("click", () => {
+      visor.cameraOrbit = visor.getAttribute("camera-orbit");
+      visor.cameraTarget = "auto auto auto";
+      visor.fieldOfView = "auto";
+    });
+  });
+
+  // --- Portafolio: flipbook (StPageFlip se carga solo cuando la sección se acerca) ---
+  (function () {
+    const shell = $("#book-shell"), stage = $("#book-stage"), libro = $("#book");
+    const prev = $("#book-prev"), next = $("#book-next"), cuenta = $("#book-count"), full = $("#book-full");
+    const total = libro.children.length;
+    let flip = null;
+
+    function cargarLibreria() {
+      return new Promise((ok, mal) => {
+        if (window.St) return ok();
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js";
+        s.onload = ok; s.onerror = mal;
+        document.head.appendChild(s);
+      });
+    }
+
+    function actualizar(i) {
+      const vertical = flip.getOrientation() === "portrait";
+      libro.classList.toggle("portrait", vertical);
+      const fin = Math.min(total, i + (vertical || i === 0 ? 1 : 2));
+      cuenta.textContent = fin - i > 1 ? (i + 1) + "–" + fin + " / " + total : (i + 1) + " / " + total;
+      prev.disabled = i === 0;
+      next.disabled = fin >= total;
+    }
+
+    async function iniciar() {
+      const imgs = [...libro.querySelectorAll("img")];
+      imgs.forEach((img) => { img.src = img.dataset.src; });
+      try {
+        await Promise.all([cargarLibreria(), imgs[0].decode().catch(() => {})]);
+      } catch {
+        stage.querySelector(".book-wait").textContent = "No se pudo cargar el visor. Descarga el PDF.";
+        return;
+      }
+      const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      flip = new St.PageFlip(libro, {
+        width: 800, height: 565, size: "stretch",
+        minWidth: 260, maxWidth: 2000, minHeight: 184, maxHeight: 1414,
+        showCover: true, usePortrait: true, mobileScrollSupport: true,
+        maxShadowOpacity: 0.45, flippingTime: quieto ? 1 : 900, drawShadow: !quieto,
+      });
+      flip.loadFromHTML(libro.querySelectorAll(".page"));
+      flip.on("flip", (e) => actualizar(e.data));
+      flip.on("changeOrientation", () => actualizar(flip.getCurrentPageIndex()));
+      stage.classList.add("listo");
+      actualizar(0);
+    }
+
+    prev.addEventListener("click", () => flip && flip.flipPrev());
+    next.addEventListener("click", () => flip && flip.flipNext());
+    stage.addEventListener("keydown", (e) => {
+      if (!flip) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); flip.flipNext(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); flip.flipPrev(); }
+    });
+    if (!shell.requestFullscreen) full.hidden = true;
+    full.addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else shell.requestFullscreen().catch(() => {});
+    });
+    document.addEventListener("fullscreenchange", () => {
+      full.textContent = document.fullscreenElement ? "Salir" : "Pantalla completa";
+      if (flip) requestAnimationFrame(() => flip.update());
+    });
+
+    const obs = new IntersectionObserver((entradas) => {
+      if (entradas.some((e) => e.isIntersecting)) { obs.disconnect(); iniciar(); }
+    }, { rootMargin: "600px 0px" });
+    obs.observe(shell);
+  })();
 
   // --- Menú a pantalla completa (con foco atrapado y Esc) ---
   (function () {
