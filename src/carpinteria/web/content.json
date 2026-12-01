@@ -1,0 +1,197 @@
+{
+  "_nota": "Inventario literal de todo el texto de la web (src/carpinteria/web/index.html en main). Los componentes leen de aquí; no se escribe texto a mano. Las marcas *…* indican el tramo en cursiva (Instrument Serif). Los textos de 'catalogo' no viven aquí: llegan en vivo desde GET /catalogo (data/catalogo.json).",
+  "meta": {
+    "idioma": "es",
+    "titulo": "DecoJerry · Muebles a medida en Caracas",
+    "descripcion": "DecoJerry: carpintería de muebles a medida en Caracas. Pide tu presupuesto sin compromiso y te respondemos por WhatsApp."
+  },
+  "cabecera": {
+    "logo": "DecoJerry",
+    "logo_sub": "Carpintería",
+    "logo_aria": "Inicio",
+    "logo_cursor": "Inicio",
+    "menu_abrir": "Menú",
+    "menu_cerrar": "Cerrar",
+    "menu_cursor": "Menú",
+    "menu_aria": "Menú",
+    "nav_aria": "Secciones",
+    "enlaces": [
+      {
+        "n": "00",
+        "texto": "Inicio",
+        "href": "#inicio"
+      },
+      {
+        "n": "01",
+        "texto": "Presupuesto",
+        "href": "#asistente"
+      },
+      {
+        "n": "02",
+        "texto": "Maderas",
+        "href": "#maderas-sec"
+      },
+      {
+        "n": "03",
+        "texto": "Proyectos",
+        "href": "#proyectos"
+      },
+      {
+        "n": "04",
+        "texto": "Portafolio",
+        "href": "#portafolio"
+      },
+      {
+        "n": "05",
+        "texto": "El taller",
+        "href": "#taller"
+      }
+    ],
+    "enlace_flecha": "↗",
+    "pie_menu_marca": "DecoJerry · Caracas",
+    "pie_menu_enlace": {
+      "texto": "Pide tu presupuesto ↗",
+      "href": "#asistente"
+    }
+  },
+  "portada": {
+    "etiqueta": "Carpintería de muebles a medida · Caracas",
+    "titular": "Muebles a medida, *hechos para tu espacio.*",
+    "entradilla": "Cuéntanos qué mueble necesitas y el maestro carpintero te prepara el presupuesto. Te lo enviamos por WhatsApp, sin compromiso.",
+    "scroll": "Desliza para explorar",
+    "scroll_cursor": "Bajar",
+    "indice_aria": "Ir a",
+    "indice": [
+      {
+        "texto": "1. Presupuesto",
+        "href": "#asistente"
+      },
+      {
+        "texto": "2. Maderas",
+        "href": "#maderas-sec"
+      },
+      {
+        "texto": "3. Proyectos",
+        "href": "#proyectos"
+      },
+      {
+        "texto": "4. Portafolio",
+        "href": "#portafolio"
+      },
+      {
+        "texto": "5. El taller",
+        "href": "#taller"
+      }
+    ],
+    "cifras": [
+      {
+        "valor": "{n_maderas}",
+        "etiqueta": "Maderas",
+        "origen": "catalogo: número de materiales"
+      },
+      {
+        "valor": "{stock_total}",
+        "etiqueta": "m² en taller",
+        "origen": "catalogo: suma de stock_m2"
+      },
+      {
+        "valor": "12",
+        "etiqueta": "Meses de garantía"
+      }
+    ],
+    "cifra_vacia": "—"
+  },
+  "asistente": {
+    "etiqueta": "(01) Presupuesto",
+    "etiqueta_sub": "Sin compromiso. Te respondemos por WhatsApp.",
+    "titular": "Cuéntanos tu mueble, *te enviamos el presupuesto.*",
+    "pestanas": [
+      {
+        "n": "1.",
+        "texto": "Pide tu presupuesto"
+      },
+      {
+        "n": "2.",
+        "texto": "Dudas generales"
+      }
+    ],
+    "solicitud": {
+      "_nota": "Formulario POST /solicitudes: crea un presupuesto en borrador en /admin. Sin precios en la web.",
+      "intro": "Descríbelo con tus palabras. El taller revisa cada pedido y te escribe por WhatsApp con el precio y el plazo.",
+      "campos": [
+        "Nombre",
+        "WhatsApp",
+        "¿Qué mueble necesitas?",
+        "Medidas",
+        "Madera o acabado",
+        "Zona",
+        "Email"
+      ],
+      "boton": "Enviar solicitud",
+      "boton_cargando": "Enviando…",
+      "privacidad": "Solo usamos tus datos para responderte sobre este presupuesto.",
+      "ok": "Solicitud recibida"
+    },
+    "chat": {
+      "remitente": "Taller",
+      "saludo": "¡Hola! Soy el asistente de DecoJerry. Te cuento sobre maderas, horarios, garantías o cómo trabajamos. Para precios, usa «Pide tu presupuesto» y te respondemos por WhatsApp.",
+      "sugerencias": [
+        "¿Qué horario tienen los sábados?",
+        "¿Qué madera me recomiendan para exteriores húmedos?",
+        "¿Cómo es el proceso de un mueble a medida?",
+        "¿Tienen garantía?"
+      ],
+      "campo_label": "Tu pregunta",
+      "campo_placeholder": "Escribe tu pregunta…",
+      "boton": "Enviar"
+    }
+  },
+  "maderas": {
+    "etiqueta": "(02) Maderas",
+    "etiqueta_sub": "Pasa el cursor sobre cada una para ver la muestra.",
+    "titular": "Madera *de verdad,* con stock real.",
+    "cargando": "Cargando catálogo…",
+    "error": "No se pudo cargar el catálogo.",
+    "stock": "{stock} m² en taller",
+    "stock_bajo": " · quedan pocas",
+    "nombre_mdf": "MDF"
+  },
+  "taller": {
+    "etiqueta": "(03) El taller",
+    "etiqueta_sub": "Visítanos o escríbenos.",
+    "titular": "Un taller, *manos reales.*",
+    "datos": [
+      {
+        "clave": "horario",
+        "etiqueta": "Horario"
+      },
+      {
+        "clave": "direccion",
+        "etiqueta": "Dirección"
+      },
+      {
+        "clave": "telefono",
+        "etiqueta": "Teléfono"
+      }
+    ]
+  },
+  "pie": {
+    "marca": "DecoJerry",
+    "nota": "DecoJerry · Muebles a medida en Caracas",
+    "enlace": {
+      "texto": "Pide tu presupuesto ↗",
+      "href": "#asistente",
+      "cursor": "Pedir"
+    }
+  },
+  "catalogo": {
+    "_origen": "GET /catalogo → data/catalogo.json (no se duplica aquí)",
+    "campos_mostrados": [
+      "negocio.horario",
+      "negocio.direccion",
+      "negocio.telefono (enlace a WhatsApp)",
+      "negocio.politicas[]",
+      "materiales.{pino,cedro,roble,nogal,mdf}: nombre, descripcion, stock_m2 (sin precios: GET /catalogo es público)"
+    ]
+  }
+}

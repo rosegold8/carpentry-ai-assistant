@@ -1,0 +1,63 @@
+# Configuración del equipo de agentes (único archivo).
+# - activo: un agente desactivado nunca recibe trabajo; el orquestador lo dice y propone la alternativa manual.
+# - modelo: modelo LLM previsto para cuando el agente use IA (hoy Presupuestos y Diseño son deterministas).
+# - limites: topes propios de cada agente.
+# Las rutas y datos sensibles NO van aquí: van en variables de entorno (.env).
+
+orquestador:
+  max_pasos: 12                 # pasos totales por trabajo (corta cualquier bucle)
+  max_reintentos: 2             # reintentos si un agente falla
+  max_traspasos_mismo_par: 2    # p. ej. Presupuestos -> Producción como mucho 2 veces por trabajo
+  modelo: llama-3.3-70b-versatile
+
+registro:
+  activo: true                  # se puede forzar con AGENTES_LOG_ACTIVO=false
+  nivel: detallado              # basico | detallado (AGENTES_LOG_NIVEL)
+
+agentes:
+  diseno:
+    activo: true
+    modelo: llama-3.3-70b-versatile
+    limites:
+      ancho_max_m: 6.0
+      alto_max_m: 3.0
+      variantes: 3
+
+  presupuestos:
+    activo: true
+    modelo: llama-3.3-70b-versatile
+    limites:
+      material_por_defecto: mdf
+      dias_recordatorio: 7          # recordatorio al cliente si no responde
+      dias_pasar_a_marketing: 14    # después, seguimiento comercial
+
+  produccion:
+    activo: true
+    modelo: llama-3.3-70b-versatile
+    limites:
+      tablero_m: [2.44, 1.83]       # medida del tablero estándar para el despiece
+
+  inventario:
+    activo: true
+    modelo: llama-3.3-70b-versatile
+    limites:
+      stock_minimo_m2: 15           # por debajo, propuesta de reposición
+      pedido_max_usd: 1500          # un pedido mayor exige revisión aunque se confirme
+
+  administrativo:
+    activo: true
+    modelo: llama-3.3-70b-versatile
+    limites:
+      anticipo: 0.5
+
+  marketing:
+    activo: true
+    modelo: llama-3.3-70b-versatile
+    limites:
+      emails_por_dia: 20
+
+  publicidad:
+    activo: false                   # opcional: desactivada por defecto
+    modelo: llama-3.3-70b-versatile
+    limites:
+      gasto_max_mes_usd: 0
