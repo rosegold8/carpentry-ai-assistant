@@ -14,6 +14,16 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Modelo de embeddings del RAG: se descarga al construir la imagen (unos 240 MB) y queda
+# dentro de ella, así el contenedor arranca rápido y no necesita Internet para responder.
+# Para usar otro modelo: docker build --build-arg RAG_EMBEDDING_MODEL=... y la misma variable en el .env.
+ARG RAG_EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+ENV RAG_MODEL_CACHE=/opt/modelos
+RUN python -c "from fastembed import TextEmbedding; list(TextEmbedding('${RAG_EMBEDDING_MODEL}', cache_dir='/opt/modelos').embed(['hola']))" \
+    && chown -R 1000:1000 /opt/modelos
+# Desde aquí, nada intenta conectarse a Hugging Face: se usa solo el modelo ya descargado.
+ENV HF_HUB_OFFLINE=1
+
 COPY src/ ./src/
 COPY data/ ./data/
 COPY migrations/ ./migrations/
@@ -21,7 +31,8 @@ COPY alembic.ini .
 COPY scripts/ ./scripts/
 
 # Usuario sin privilegios (uid 1000: dueño del token de Drive en el VPS).
-RUN useradd --create-home --uid 1000 appuser
+RUN useradd --create-home --uid 1000 appuser \
+    && chown -R appuser /app/data/knowledge    # el panel sube y borra documentos de la base de conocimiento
 USER appuser
 
 EXPOSE 8000

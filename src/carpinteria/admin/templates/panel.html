@@ -37,6 +37,11 @@
     <span class="cifra">{{ datos.importe_pendiente | numero }}</span>
     <span class="nota">{{ datos.facturas_pendientes }} factura(s) emitidas sin pagar</span>
   </a>
+  <a class="tarjeta kpi {{ 'alerta' if rag.pct_sin_resultados >= 30 }}" href="/admin/conocimiento">
+    <span class="etiqueta">Consultas a la base de conocimiento</span>
+    <span class="cifra">{{ rag.consultas }}</span>
+    <span class="nota">{{ rag.pct_sin_resultados }} % sin resultados relevantes</span>
+  </a>
 </section>
 
 <div class="rejilla">

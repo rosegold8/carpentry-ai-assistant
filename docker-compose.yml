@@ -15,4 +15,5 @@ services:
       GOOGLE_TOKEN_FILE: /run/secrets/google_token.json
     volumes:
       - ./secrets:/run/secrets:ro          # secrets/google_token.json (opcional en local)
+      - ./data/knowledge:/app/data/knowledge   # documentos del RAG: lo que subas en /admin queda en tu carpeta
     restart: unless-stopped

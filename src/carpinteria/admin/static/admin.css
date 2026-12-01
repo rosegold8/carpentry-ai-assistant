@@ -73,7 +73,7 @@ section, .tarjeta { margin-bottom: 20px; }
 .estado-enviado, .estado-emitida, .rol-admin { background: var(--info-fondo); color: var(--info); }
 
 /* --- KPIs y panel --- */
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
 .kpi { display: flex; flex-direction: column; color: inherit; text-decoration: none; margin: 0; }
 .kpi:hover { border-color: var(--acento); }
 .kpi .etiqueta { color: var(--suave); font-size: .82rem; font-weight: 500; }
@@ -104,6 +104,8 @@ td a { font-weight: 500; }
 .acciones-fila { white-space: nowrap; text-align: right; }
 .acciones-fila > * { margin-left: 10px; }
 .acciones-fila form { display: inline; }
+.fragmento { white-space: pre-line; overflow-wrap: anywhere; min-width: 260px; }
+.lista-simple { margin: 0 0 10px; padding-left: 18px; display: grid; gap: 4px; }
 .paginacion { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 14px; }
 
 /* --- Formularios --- */

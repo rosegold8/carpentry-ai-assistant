@@ -164,3 +164,32 @@ def drive_falso(monkeypatch):
     for nombre in ("carpeta", "subir", "descargar", "a_papelera"):
         monkeypatch.setattr(drive, nombre, getattr(falso, nombre))
     return falso
+
+
+# --- Base de conocimiento (RAG): carpeta temporal y embeddings sin red ---
+
+@pytest.fixture(autouse=True)
+def sin_modelo_real(monkeypatch):
+    """Ninguna prueba carga (ni descarga) el modelo real de embeddings: si lo intenta, falla."""
+    from carpinteria.rag import embedder as embeddings
+
+    def prohibido(self, textos):
+        raise AssertionError("Una prueba intentó usar el modelo real de embeddings; usa la fixture `conocimiento`.")
+
+    monkeypatch.setattr(embeddings.FastEmbedEmbedder, "embed", prohibido)
+
+
+@pytest.fixture
+def conocimiento(db, tmp_path, monkeypatch):
+    """RAG de pruebas: data/knowledge en una carpeta temporal y FakeEmbedder en vez del modelo real."""
+    from carpinteria import db as modulo_db
+    from carpinteria.rag import embedder as embeddings
+
+    falso = embeddings.FakeEmbedder()
+    carpeta = tmp_path / "knowledge"
+    carpeta.mkdir()
+    monkeypatch.setattr(config, "RAG_KNOWLEDGE_DIR", str(carpeta))
+    monkeypatch.setattr(embeddings, "obtener_embedder", lambda: falso)
+    # La tool del chat abre su propia sesión (no pasa por FastAPI): que use la BD de pruebas.
+    monkeypatch.setattr(modulo_db, "nueva_sesion", lambda: _SESIONES())
+    return SimpleNamespace(carpeta=carpeta, embedder=falso)

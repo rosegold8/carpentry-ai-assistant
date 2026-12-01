@@ -24,8 +24,14 @@ MENSAJES = {
     "vacio": "El archivo está vacío.",
     "drive_no_configurado": "Google Drive no está configurado en el servidor.",
     "drive_error": "Google Drive no respondió. Inténtalo de nuevo.",
+    "conocimiento_subido": "Documento subido e indexado en la base de conocimiento.",
+    "conocimiento_borrado": "Documento borrado de la base de conocimiento.",
+    "conocimiento_reindexado": "Base de conocimiento reindexada.",
+    "conocimiento_tipo": "Tipo de documento no permitido (solo .md, .txt o .pdf).",
+    "conocimiento_error": "No se pudo indexar algún documento. Revisa los logs del servidor.",
 }
-ERRORES = {"tipo_no_valido", "muy_grande", "vacio", "drive_no_configurado", "drive_error"}
+ERRORES = {"tipo_no_valido", "muy_grande", "vacio", "drive_no_configurado", "drive_error",
+           "conocimiento_tipo", "conocimiento_error"}
 
 
 def numero(valor) -> str:

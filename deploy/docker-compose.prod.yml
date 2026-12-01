@@ -19,6 +19,10 @@ services:
       DB_HOST: db
       GOOGLE_TOKEN_FILE: /run/secrets/google_oauth_token
     secrets: [google_oauth_token]
+    volumes:
+      # Documentos del RAG. El volumen nace con los de la imagen y conserva los que se suban
+      # desde /admin entre despliegues (los vectores viven en MariaDB, en db_data).
+      - conocimiento:/app/data/knowledge
     networks: [frontend, backend]
     depends_on:
       db: { condition: service_healthy }
@@ -64,4 +68,4 @@ networks:
     ipam:
       config: [{ subnet: 172.30.0.0/24, gateway: 172.30.0.1 }]
 
-volumes: { db_data: {}, caddy_data: {}, caddy_config: {} }
+volumes: { db_data: {}, caddy_data: {}, caddy_config: {}, conocimiento: {} }
