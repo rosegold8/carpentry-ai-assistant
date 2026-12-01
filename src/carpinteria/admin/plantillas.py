@@ -16,6 +16,7 @@ MENSAJES = {
     "creado": "Registro creado.",
     "guardado": "Cambios guardados.",
     "borrado": "Registro borrado.",
+    "enviado": "Presupuesto marcado como enviado.",
     "subido": "Archivo subido a Google Drive.",
     "desvinculado": "Archivo enviado a la papelera de Drive y desvinculado.",
     "tipo_no_valido": "Tipo de archivo no permitido (PDF, JPG, PNG o WEBP).",

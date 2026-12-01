@@ -155,6 +155,8 @@ class Presupuesto(Base):
         nullable=False, default="borrador", server_default="borrador")
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=0, server_default="0")
     creado_por: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id", ondelete="SET NULL"))
+    # Lo que escribió el cliente en el formulario público (vacío si se creó desde el panel).
+    solicitud: Mapped[str | None] = mapped_column(Text)
 
 
 class PresupuestoDetalle(Base):

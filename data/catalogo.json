@@ -1,8 +1,8 @@
 {
   "negocio": {
     "nombre": "Carpintería DecoJerry",
-    "descripcion": "Taller ficticio de muebles de madera hechos a medida.",
-    "direccion": "Calle de los Artesanos 123, Ciudad Ejemplo",
+    "descripcion": "Carpintería de muebles de madera hechos a medida en Caracas (Venezuela).",
+    "direccion": "Caracas, Venezuela",
     "telefono": "+00 555 0100",
     "horario": "Lunes a viernes de 8:00 a 18:00, sábados de 9:00 a 13:00",
     "moneda": "USD",

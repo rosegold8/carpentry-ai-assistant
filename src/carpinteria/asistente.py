@@ -1,21 +1,66 @@
-"""Núcleo de IA: conversa con el modelo usando el catálogo como contexto y herramientas."""
+"""Núcleo de IA: conversa con el modelo usando el catálogo como contexto y herramientas.
+
+El chat público (`preguntar`) NO da precios: solo ve el catálogo sin cifras y no
+tiene herramientas. Así el precio que da la web nunca choca con el presupuesto que
+envía el taller. `cotizar` se conserva para uso interno (sugerir un precio al taller).
+"""
 
 import json
+import re
 
 from openai import OpenAI
 
 from . import config
-from .catalogo import catalogo_como_texto
+from .catalogo import cargar_catalogo, catalogo_como_texto, catalogo_publico_como_texto
 from .herramientas import HERRAMIENTAS, ejecutar_herramienta
 
 # Límite de vueltas en el ciclo de herramientas, para evitar ciclos infinitos.
 MAX_VUELTAS = 5
 
+RESPUESTA_SIN_PRECIO = (
+    "Los precios los prepara el taller para cada mueble. Rellena el formulario «Pide tu presupuesto» "
+    "con lo que necesitas y te enviamos el presupuesto por WhatsApp."
+)
+# Cifra de dinero: 300 USD, $300, 1.200 dólares, 50 Bs, US$ 80...
+CIFRA_DE_DINERO = re.compile(
+    r"(\$|US\$|USD|€)\s*\d|\d[\d.,]*\s*(USD|US\$|\$|€|d[oó]lares?|bs\.?\b|bol[ií]vares|euros?)",
+    re.IGNORECASE,
+)
+
+
+def instrucciones_chat() -> str:
+    """Prompt del chat público: dudas generales, sin cifras."""
+    return (
+        "Eres el asistente virtual de DecoJerry, una carpintería de muebles a medida en Caracas "
+        "(Venezuela). Respondes en español, con un tono amable y cercano, y de forma breve.\n"
+        "Solo usas la información del catálogo que aparece abajo. Si te preguntan algo que no está "
+        "en el catálogo, dilo con honestidad y sugiere escribir al taller por WhatsApp.\n"
+        "NUNCA des precios, importes, costes, rangos ni estimaciones de dinero, aunque te insistan. "
+        "Si preguntan cuánto cuesta algo, explica que el taller prepara cada presupuesto a medida y "
+        "pide que rellenen el formulario «Pide tu presupuesto» de esta página; la respuesta llega "
+        "por WhatsApp. Sí puedes hablar de maderas, usos, plazos aproximados, horarios y políticas.\n\n"
+        f"<catalogo>\n{catalogo_publico_como_texto()}\n</catalogo>"
+    )
+
+
+def _cifras(texto: str) -> set[str]:
+    return {re.sub(r"\s+", " ", m.group(0).lower()) for m in CIFRA_DE_DINERO.finditer(texto)}
+
+
+def quitar_precios(texto: str) -> str:
+    """Red de seguridad: si el modelo se salta la regla y escribe una cifra de dinero, no la mostramos.
+
+    Solo se permiten las cifras que ya aparecen en las políticas públicas
+    (p. ej. «entrega gratuita en pedidos mayores a 500 USD»).
+    """
+    permitidas = _cifras(" ".join(cargar_catalogo().get("negocio", {}).get("politicas", [])))
+    return RESPUESTA_SIN_PRECIO if _cifras(texto) - permitidas else texto
+
 
 def construir_instrucciones() -> str:
     """Prompt de sistema: le dice al modelo quién es, qué sabe y cómo debe responder."""
     return (
-        "Eres el asistente virtual de una carpintería. Respondes en español, con un tono "
+        "Eres el asistente interno de DecoJerry, una carpintería de Caracas. Respondes en español, con un tono "
         "amable y profesional, y de forma breve.\n"
         "Solo usas la información del catálogo que aparece abajo. Si te preguntan algo que "
         "no está en el catálogo, dilo con honestidad y sugiere llamar al taller.\n"
@@ -36,11 +81,19 @@ class AsistenteCarpinteria:
         self.cliente = cliente or OpenAI(api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL)
         self.modelo = modelo
         self.instrucciones = construir_instrucciones()
+        self.instrucciones_chat = instrucciones_chat()
 
     def preguntar(self, pregunta: str) -> str:
-        """Responde una pregunta general sobre el negocio (horarios, materiales, políticas...)."""
-        respuesta, _ = self._conversar(pregunta)
-        return respuesta
+        """Responde una duda general (horarios, maderas, políticas...). Nunca da precios."""
+        respuesta = self.cliente.chat.completions.create(
+            model=self.modelo,
+            max_tokens=config.MAX_TOKENS,
+            messages=[
+                {"role": "system", "content": self.instrucciones_chat},
+                {"role": "user", "content": pregunta},
+            ],
+        )
+        return quitar_precios((respuesta.choices[0].message.content or "").strip())
 
     def cotizar(self, peticion: str) -> dict:
         """Genera una cotización a partir de un texto libre, p. ej. 'quiero una mesa de roble de 2 m'.

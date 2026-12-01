@@ -6,10 +6,10 @@
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
-Asistente virtual para **Carpintería DecoJerry**, un taller ficticio de muebles a medida.
-Responde preguntas del negocio y genera **cotizaciones exactas** a partir de peticiones en lenguaje natural como:
-
-> *"Quiero una mesa de roble de 2 m por 1 m y 4 sillas de pino"*
+Web y panel de gestión de **DecoJerry**, carpintería de muebles a medida en Caracas.
+El cliente pide su presupuesto con un formulario; la solicitud llega al panel `/admin` como **borrador**,
+el taller pone el precio y lo envía al cliente por **WhatsApp Web** con el mensaje ya escrito (revisión humana).
+La web también tiene un chat que responde dudas generales y **nunca da precios**.
 
 El proyecto muestra cómo integrar un modelo de lenguaje (Llama 3.3 a través del plan gratuito de Groq) en una aplicación real de Python:
 contexto con datos del negocio, **tool use** (el modelo llama funciones de Python), una **API REST** con FastAPI
@@ -17,38 +17,32 @@ y **pruebas automáticas** que corren sin conexión. Usa la API compatible con O
 
 ## ✨ Qué hace
 
-La web en **http://localhost:8000** tiene un cotizador con desglose de precios, un chat con el taller y el catálogo de maderas con su stock.
+La web en **http://localhost:8000** tiene el formulario «Pide tu presupuesto», un chat de dudas generales y el catálogo de maderas con su stock (sin precios).
 
 | Endpoint | Descripción |
 |---|---|
 | `GET /` | Interfaz web del asistente. |
-| `GET /catalogo` | Catálogo de maderas, productos y políticas. |
-| `POST /preguntar` | Responde dudas del negocio: horarios, materiales, garantías, formas de pago. |
-| `POST /cotizar` | Interpreta la petición, calcula el precio con herramientas y devuelve el desglose. |
+| `GET /catalogo` | Catálogo público de maderas, productos y políticas, **sin precios**. |
+| `POST /preguntar` | Responde dudas del negocio: horarios, materiales, garantías. No da cifras de dinero. |
+| `POST /solicitudes` | Formulario público: crea (o reutiliza) el cliente y un presupuesto en **borrador** con lo que pidió. |
 | `GET /salud` | Comprueba que la API está activa. |
 | `GET /admin` | Panel de gestión con login (roles `admin` y `editor`): clientes, catálogo, presupuestos, facturas, contratos, compras y archivos en Google Drive. No aparece en `/docs`. |
 
-Ejemplo de respuesta de `/cotizar`:
+Flujo de una cotización:
 
-```json
-{
-  "respuesta": "¡Claro! Una mesa de roble de 2 m x 1 m cuesta 405 USD y está lista en 10 días...",
-  "cotizaciones": [
-    {
-      "producto": "mesa", "material": "roble", "medidas": "2 m x 1 m", "cantidad": 1,
-      "madera_necesaria_m2": 3.0, "costo_material": 255.0, "mano_de_obra": 150,
-      "precio_unitario": 405.0, "total": 405.0, "moneda": "USD", "dias_entrega": 10
-    }
-  ],
-  "total": 405.0
-}
-```
+1. El cliente rellena el formulario (nombre, WhatsApp, mueble, medidas…) → `POST /solicitudes`.
+2. En `/admin` aparece en **Solicitudes por revisar** (presupuestos en borrador) con el texto de la solicitud.
+3. El taller añade las líneas con el precio; el botón **Enviar por WhatsApp** abre WhatsApp Web con el mensaje preparado.
+4. Tras enviarlo, **Marcar como enviado** pasa el presupuesto a «enviado».
+
+El cálculo automático con *tool use* (`AsistenteCarpinteria.cotizar`) se conserva en el código para uso interno,
+pero ya no está expuesto en la web pública.
 
 ## 🧠 Arquitectura
 
 ```mermaid
 flowchart LR
-    U[Cliente] -->|POST /cotizar| API[FastAPI]
+    U[Taller] -->|cotizar · uso interno| API[FastAPI]
     API --> A[AsistenteCarpinteria]
     A -->|prompt + catálogo + herramientas| C[LLM API · Groq]
     C -->|tool_calls: calcular_precio| A
@@ -129,9 +123,9 @@ docker compose up -d --build     # levanta el contenedor "carpinteria" en el pue
 También desde la terminal:
 
 ```bash
-curl -X POST http://localhost:8000/cotizar \
+curl -X POST http://localhost:8000/solicitudes \
   -H "Content-Type: application/json" \
-  -d '{"peticion": "Quiero un librero de cedro de 1.8 m de alto por 0.9 m de ancho"}'
+  -d '{"nombre": "María", "telefono": "0414 123 4567", "mueble": "Un librero de cedro de 1,8 x 0,9 m"}'
 ```
 
 ## 📊 Panel de administración (/admin)
