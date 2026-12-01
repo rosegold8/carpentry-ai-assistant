@@ -73,7 +73,7 @@ section, .tarjeta { margin-bottom: 20px; }
 .estado-enviado, .estado-emitida, .rol-admin { background: var(--info-fondo); color: var(--info); }
 
 /* --- KPIs y panel --- */
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
 .kpi { display: flex; flex-direction: column; color: inherit; text-decoration: none; margin: 0; }
 .kpi:hover { border-color: var(--acento); }
 .kpi .etiqueta { color: var(--suave); font-size: .82rem; font-weight: 500; }
@@ -152,3 +152,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--acento); outline
   .formulario { grid-template-columns: 1fr; }
   .kpis { grid-template-columns: 1fr; }
 }
+
+/* --- Presupuestos: envío por WhatsApp --- */
+.boton.whatsapp { background: #1f8f4e; border-color: #1f8f4e; color: #fff; }
+.boton.whatsapp:hover { filter: brightness(1.08); color: #fff; }
+.boton.desactivado { opacity: .5; cursor: not-allowed; }
+.mensaje-whatsapp { white-space: pre-wrap; font: inherit; margin: 12px 0 0; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--borde, rgba(127,127,127,.3)); max-width: 60ch; }

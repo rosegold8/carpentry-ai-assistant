@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DecoJerry · Asistente IA</title>
-<meta name="description" content="Asistente de IA para una carpintería: cotizaciones exactas de muebles a medida y respuestas sobre el taller.">
+<title>DecoJerry · Muebles a medida en Caracas</title>
+<meta name="description" content="DecoJerry: carpintería de muebles a medida en Caracas. Pide tu presupuesto sin compromiso y te respondemos por WhatsApp.">
 <meta name="theme-color" content="#2a1a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,7 +138,22 @@
   .btn .ar svg { width: 16px; height: 16px; }
   .btn.light { background: var(--cream); color: var(--brown-1); } .btn.light .ar { background: var(--brown-1); color: var(--cream); } .btn.light:hover { background: var(--tan-2); }
 
-  /* --- Resultado de la cotización --- */
+  /* --- Formulario «Pide tu presupuesto» --- */
+  .req-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; margin-top: 8px; }
+  .req-form .full { grid-column: 1 / -1; }
+  .req-form label { display: flex; flex-direction: column; gap: 6px; font-size: .68rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .req-form label small { font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 300; }
+  .req-form input, .req-form textarea { font: 300 1.1rem/1.4 var(--font); letter-spacing: -.01em; text-transform: none; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; padding: 10px 0; resize: vertical; }
+  .req-form input::placeholder, .req-form textarea::placeholder { color: var(--muted); opacity: .6; }
+  .req-form input:focus, .req-form textarea:focus { outline: none; box-shadow: 0 2px 0 0 var(--ink); }
+  .req-form .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .req-form .enviar { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  .req-form .enviar p { color: var(--muted); font-size: .86rem; max-width: 46ch; }
+  .ok-box { padding: 26px 30px; background: var(--brown-1); color: var(--cream); animation: rise .6s var(--ease) both; }
+  .ok-box b { display: block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.1; margin-bottom: 8px; }
+  @media (max-width: 640px) { .req-form { grid-template-columns: 1fr; } }
+
+  /* --- Resultado --- */
   .quote-result { margin-top: 44px; }
   .empty { padding: 34px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); }
   .quote-text { padding: 22px 0; border-top: 1px solid var(--ink); font-size: 1.1rem; white-space: pre-wrap; max-width: 60ch; }
@@ -173,14 +188,12 @@
 
   /* --- Maderas: filas de catálogo con muestra que sigue al cursor --- */
   .woods { margin-top: 56px; border-top: 1px solid var(--line-light); }
-  .wood-row { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1.3fr) minmax(0, 1.5fr) 110px 170px; column-gap: 24px; align-items: center; gap: 18px; padding: 26px 0; border-bottom: 1px solid var(--line-light); transition: padding .6s var(--ease), background .4s; }
+  .wood-row { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1.3fr) minmax(0, 1.5fr) 170px; column-gap: 24px; align-items: center; gap: 18px; padding: 26px 0; border-bottom: 1px solid var(--line-light); transition: padding .6s var(--ease), background .4s; }
   .wood-row:hover { padding-left: 22px; padding-right: 22px; background: rgba(246, 239, 227, .05); }
   .wood-n { font-size: .72rem; letter-spacing: .14em; opacity: .5; }
   .wood-name { font-size: clamp(1.7rem, 3.6vw, 3.2rem); font-weight: 300; letter-spacing: -.05em; line-height: 1; text-transform: capitalize; overflow-wrap: anywhere; transition: color .3s; }
   .wood-row:hover .wood-name { color: var(--tan-2); }
   .wood-desc { font-size: .9rem; opacity: .7; max-width: 38ch; }
-  .wood-price { font-size: 1.1rem; font-weight: 400; font-variant-numeric: tabular-nums; }
-  .wood-price small { display: block; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; opacity: .55; }
   .wood-stock small { display: block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; opacity: .65; margin-bottom: 8px; }
   .bar { height: 2px; background: var(--line-light); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--tan-2); transform-origin: left; animation: fill 1.2s var(--ease) both; }
@@ -230,7 +243,7 @@
   @media (max-width: 1000px) {
     .block-grid { grid-template-columns: minmax(0, 1fr); }
     .side-label { position: static; margin-bottom: 8px; }
-    .wood-row { grid-template-columns: 40px minmax(0, 1fr) 120px; row-gap: 10px; }
+    .wood-row { grid-template-columns: 40px minmax(0, 1fr); row-gap: 10px; }
     .wood-desc { grid-column: 2 / -1; grid-row: 2; }
     .wood-stock { grid-column: 2 / -1; }
     .hero-bar { grid-template-columns: 1fr; gap: 18px; }
@@ -279,11 +292,11 @@
   <div class="wrap">
     <nav aria-label="Secciones">
       <a href="#inicio" style="--i:0"><small>00</small>Inicio<em>↗</em></a>
-      <a href="#asistente" style="--i:1"><small>01</small>Asistente<em>↗</em></a>
+      <a href="#asistente" style="--i:1"><small>01</small>Presupuesto<em>↗</em></a>
       <a href="#maderas-sec" style="--i:2"><small>02</small>Maderas<em>↗</em></a>
       <a href="#taller" style="--i:3"><small>03</small>El taller<em>↗</em></a>
     </nav>
-    <div class="overlay-foot"><span>Carpintería DecoJerry</span><a href="/docs">Documentación de la API ↗</a></div>
+    <div class="overlay-foot"><span>DecoJerry · Caracas</span><a href="#asistente">Pide tu presupuesto ↗</a></div>
   </div>
 </div>
 
@@ -292,13 +305,13 @@
   <section class="hero" id="inicio">
     <div class="planks" id="planks" aria-hidden="true"></div>
     <div class="wrap hero-body">
-      <span class="label">Taller de muebles a medida</span>
-      <h1 data-split>Muebles a medida, <em>cotizados al instante.</em></h1>
-      <p class="hero-lead">Pregunta lo que quieras sobre el taller o describe el mueble que necesitas. La IA interpreta tu pedido y calcula el precio exacto con el catálogo: nada de precios inventados.</p>
+      <span class="label">Carpintería de muebles a medida · Caracas</span>
+      <h1 data-split>Muebles a medida, <em>hechos para tu espacio.</em></h1>
+      <p class="hero-lead">Cuéntanos qué mueble necesitas y el maestro carpintero te prepara el presupuesto. Te lo enviamos por WhatsApp, sin compromiso.</p>
       <div class="hero-bar">
         <a class="scroll-cue" href="#asistente" data-cursor="Bajar"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>Desliza para explorar</a>
         <nav class="hero-index" aria-label="Ir a">
-          <a href="#asistente">1. Cotizar</a><a href="#maderas-sec">2. Maderas</a><a href="#taller">3. El taller</a>
+          <a href="#asistente">1. Presupuesto</a><a href="#maderas-sec">2. Maderas</a><a href="#taller">3. El taller</a>
         </nav>
         <div class="hero-stats">
           <div class="stat-h"><b id="h-maderas">—</b><span>Maderas</span></div>
@@ -312,41 +325,58 @@
   <!-- ===== Asistente ===== -->
   <section class="block" id="asistente">
     <div class="wrap block-grid">
-      <div class="side-label rv"><span class="label">(01) Asistente</span><small>Cotiza o pregunta, la IA hace el cálculo.</small></div>
+      <div class="side-label rv"><span class="label">(01) Presupuesto</span><small>Sin compromiso. Te respondemos por WhatsApp.</small></div>
       <div>
-        <h2 class="title rv" data-split>Describe tu mueble, <em>nosotros lo calculamos.</em></h2>
+        <h2 class="title rv" data-split>Cuéntanos tu mueble, <em>te enviamos el presupuesto.</em></h2>
 
         <div class="tabs rv" role="tablist">
-          <button class="tab" role="tab" aria-selected="true" data-panel="panel-cotizar"><i>1.</i>Cotizar mueble</button>
-          <button class="tab" role="tab" aria-selected="false" data-panel="panel-chat"><i>2.</i>Preguntar al taller</button>
+          <button class="tab" role="tab" aria-selected="true" data-panel="panel-cotizar"><i>1.</i>Pide tu presupuesto</button>
+          <button class="tab" role="tab" aria-selected="false" data-panel="panel-chat"><i>2.</i>Dudas generales</button>
         </div>
 
         <div id="panel-cotizar" class="panel active" role="tabpanel">
-          <p class="intro-p">Describe el mueble con tus palabras: tipo, madera, medidas y cantidad.</p>
-          <div class="chips" data-target="peticion">
-            <button class="chip">Una mesa de roble de 2 m por 1 m</button>
-            <button class="chip">Librero de cedro de 1.8 m de alto por 0.9 m de ancho</button>
-            <button class="chip">4 sillas de pino y una mesa de pino de 1.5 x 0.9 m</button>
-            <button class="chip">Un closet de nogal de 2.4 x 2 m</button>
-          </div>
-          <form class="composer" id="form-cotizar">
-            <label class="sr" for="peticion">Describe tu mueble</label>
-            <textarea id="peticion" rows="2" minlength="3" maxlength="1000" required placeholder="Ej.: quiero una cama de cedro de 2 x 1.6 m"></textarea>
-            <button class="btn" type="submit" data-magnetic><span>Cotizar</span><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+          <p class="intro-p">Descríbelo con tus palabras. El taller revisa cada pedido y te escribe por WhatsApp con el precio y el plazo.</p>
+          <form class="req-form" id="form-solicitud" novalidate>
+            <label>Nombre
+              <input name="nombre" required minlength="2" maxlength="150" autocomplete="name" placeholder="Tu nombre">
+            </label>
+            <label>WhatsApp
+              <input name="telefono" type="tel" required minlength="7" maxlength="30" autocomplete="tel" placeholder="0414 123 4567">
+            </label>
+            <label class="full">¿Qué mueble necesitas?
+              <textarea name="mueble" rows="3" required minlength="3" maxlength="1000" placeholder="Ej.: un closet de dos puertas con gavetas para el cuarto principal"></textarea>
+            </label>
+            <label>Medidas <small>(aproximadas, si las tienes)</small>
+              <input name="medidas" maxlength="200" placeholder="2,40 m de ancho x 2 m de alto">
+            </label>
+            <label>Madera o acabado <small>(opcional)</small>
+              <input name="material" maxlength="100" placeholder="Cedro, MDF lacado… o lo que nos recomiendes">
+            </label>
+            <label>Zona <small>(opcional)</small>
+              <input name="zona" maxlength="100" placeholder="Chacao, El Hatillo…">
+            </label>
+            <label>Email <small>(opcional)</small>
+              <input name="email" type="email" maxlength="190" autocomplete="email" placeholder="tu@correo.com">
+            </label>
+            <div class="trampa" aria-hidden="true">
+              <label>Empresa <input name="empresa" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <div class="full enviar">
+              <button class="btn" type="submit" data-magnetic><span>Enviar solicitud</span><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+              <p>Solo usamos tus datos para responderte sobre este presupuesto.</p>
+            </div>
           </form>
-          <div class="quote-result" id="resultado-cotizacion" aria-live="polite">
-            <div class="empty">Tu cotización aparecerá aquí, con el desglose de madera, mano de obra y días de entrega.</div>
-          </div>
+          <div class="quote-result" id="resultado-solicitud" aria-live="polite"></div>
         </div>
 
         <div id="panel-chat" class="panel" role="tabpanel">
           <div class="chat" id="chat" aria-live="polite">
-            <div class="msg bot">¡Hola! Soy el asistente de la carpintería. Puedo contarte sobre horarios, maderas, garantías o formas de pago. ¿En qué te ayudo?</div>
+            <div class="msg bot">¡Hola! Soy el asistente de DecoJerry. Te cuento sobre maderas, horarios, garantías o cómo trabajamos. Para precios, usa «Pide tu presupuesto» y te respondemos por WhatsApp.</div>
           </div>
           <div class="chips" data-target="pregunta">
             <button class="chip">¿Qué horario tienen los sábados?</button>
             <button class="chip">¿Qué madera me recomiendan para exteriores húmedos?</button>
-            <button class="chip">¿Cuánto anticipo piden?</button>
+            <button class="chip">¿Cómo es el proceso de un mueble a medida?</button>
             <button class="chip">¿Tienen garantía?</button>
           </div>
           <form class="composer" id="form-chat">
@@ -387,8 +417,8 @@
   <div class="wrap">
     <div class="foot-mark" id="foot-mark" aria-hidden="true">DecoJerry</div>
     <div class="foot-row">
-      <span>Proyecto de portafolio con datos ficticios · FastAPI · LLM con tool use</span>
-      <a href="/docs" data-cursor="API">Documentación de la API ↗</a>
+      <span>DecoJerry · Muebles a medida en Caracas</span>
+      <a href="#asistente" data-cursor="Pedir">Pide tu presupuesto ↗</a>
     </div>
   </div>
 </footer>
@@ -398,8 +428,6 @@
 <script>
   document.documentElement.classList.add("js");
   const $ = (sel) => document.querySelector(sel);
-  let moneda = "USD";
-  const dinero = (n) => `${Number(n).toLocaleString("es", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${moneda}`;
 
   function crear(tag, clase, texto) {
     const el = document.createElement(tag);
@@ -482,63 +510,47 @@
     }
   });
 
-  // --- Cotizador ---
-  function pintarCotizacion(datos) {
-    const caja = $("#resultado-cotizacion");
-    caja.replaceChildren(crear("div", "quote-text", datos.respuesta));
-
-    if (datos.cotizaciones.length) {
-      const lista = crear("div", "items");
-      for (const c of datos.cotizaciones) {
-        const item = crear("div", "item");
-        const cabeza = crear("div", "item-head");
-        const titulo = crear("div");
-        titulo.append(
-          crear("div", "item-title", `${c.cantidad > 1 ? c.cantidad + " × " : ""}${c.producto} de ${c.material}`),
-          crear("div", "item-sub", `${c.medidas} · entrega en ${c.dias_entrega} días`),
-        );
-        cabeza.append(titulo, crear("div", "item-total", dinero(c.total)));
-
-        const desglose = crear("div", "breakdown");
-        for (const [valor, etiqueta] of [
-          [`${c.madera_necesaria_m2} m²`, "Madera necesaria"],
-          [dinero(c.costo_material), "Costo del material"],
-          [dinero(c.mano_de_obra), "Mano de obra"],
-          [dinero(c.precio_unitario), "Precio por pieza"],
-        ]) {
-          const s = crear("div", "stat");
-          s.append(crear("b", "", valor), crear("span", "", etiqueta));
-          desglose.appendChild(s);
-        }
-        item.append(cabeza, desglose);
-        lista.appendChild(item);
-      }
-      const total = crear("div", "grand");
-      total.append(crear("span", "label", "Total estimado"), crear("b", "", dinero(datos.total)));
-      caja.append(lista, total);
-    }
-  }
-
-  $("#form-cotizar").addEventListener("submit", async (e) => {
+  // --- Formulario «Pide tu presupuesto» ---
+  const formSolicitud = $("#form-solicitud");
+  const CAMPOS = { nombre: "Nombre", telefono: "WhatsApp", mueble: "¿Qué mueble necesitas?", medidas: "Medidas",
+                   material: "Madera o acabado", zona: "Zona", email: "Email" };
+  formSolicitud.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const peticion = $("#peticion").value.trim();
-    if (peticion.length < 3) return;
-    const boton = e.target.querySelector("button");
+    const caja = $("#resultado-solicitud");
+    if (!formSolicitud.checkValidity()) {
+      formSolicitud.reportValidity();
+      return;
+    }
+    const datos = Object.fromEntries(new FormData(formSolicitud));
+    const boton = formSolicitud.querySelector("button");
     const texto = boton.querySelector("span");
-    const sugerencias = document.querySelectorAll('[data-target="peticion"] .chip');
-    const caja = $("#resultado-cotizacion");
     boton.disabled = true;
-    sugerencias.forEach((c) => (c.disabled = true));
-    texto.textContent = "Calculando…";
-    caja.replaceChildren(crear("div", "empty", "La IA está interpretando tu pedido y calculando el precio…"));
+    texto.textContent = "Enviando…";
+    caja.replaceChildren();
     try {
-      pintarCotizacion(await llamarApi("/cotizar", { peticion }));
+      const r = await fetch("/solicitudes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      });
+      const cuerpo = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        // 422: Pydantic devuelve una lista de errores; mostramos el primero en cristiano.
+        const primero = Array.isArray(cuerpo.detail) ? cuerpo.detail[0] : null;
+        const msg = typeof cuerpo.detail === "string" ? cuerpo.detail
+          : primero ? `Revisa el campo «${CAMPOS[primero.loc.at(-1)] || primero.loc.at(-1)}»: ${primero.msg.replace(/^Value error, /, "")}`
+          : "No pudimos enviar la solicitud. Inténtalo de nuevo.";
+        throw new Error(msg);
+      }
+      const ok = crear("div", "ok-box");
+      ok.append(crear("b", "", "Solicitud recibida"), crear("p", "", cuerpo.mensaje));
+      caja.replaceChildren(ok);
+      formSolicitud.reset();
     } catch (err) {
       caja.replaceChildren(crear("div", "err", err.message));
     } finally {
       boton.disabled = false;
-      sugerencias.forEach((c) => (c.disabled = false));
-      texto.textContent = "Cotizar";
+      texto.textContent = "Enviar solicitud";
     }
   });
 
@@ -560,7 +572,6 @@
     try {
       const cat = await (await fetch("/catalogo")).json();
       const negocio = cat.negocio;
-      moneda = negocio.moneda;
       const mats = Object.entries(cat.materiales);
       contar($("#h-maderas"), mats.length);
       contar($("#h-stock"), mats.reduce((s, [, m]) => s + m.stock_m2, 0));
@@ -577,15 +588,12 @@
         const relleno = crear("i", bajo ? "low" : "");
         relleno.style.width = `${Math.max(4, (m.stock_m2 / maximo) * 100)}%`;
         barra.appendChild(relleno);
-        const precio = crear("div", "wood-price", `${m.precio_m2} ${moneda}`);
-        precio.appendChild(crear("small", "", "por m²"));
         const stock = crear("div", "wood-stock");
         stock.append(crear("small", "", `${m.stock_m2} m² en taller${bajo ? " · quedan pocas" : ""}`), barra);
         fila.append(
           crear("span", "wood-n", String(i + 1).padStart(2, "0")),
           crear("div", "wood-name", nombre === "mdf" ? "MDF" : nombre),
           crear("div", "wood-desc", m.descripcion),
-          precio,
           stock,
         );
         cont.appendChild(fila);
@@ -594,7 +602,16 @@
       const info = $("#info-negocio");
       for (const [clave, etiqueta] of [["horario", "Horario"], ["direccion", "Dirección"], ["telefono", "Teléfono"]]) {
         const celda = crear("div", "info-cell");
-        celda.append(crear("span", "label", etiqueta), crear("p", "", negocio[clave]));
+        const valor = crear("p", "", clave === "telefono" ? "" : negocio[clave]);
+        if (clave === "telefono") {
+          // El teléfono abre el chat de WhatsApp del taller.
+          const enlace = crear("a", "", `${negocio.telefono} · WhatsApp`);
+          enlace.href = `https://wa.me/${negocio.telefono.replace(/\D/g, "")}`;
+          enlace.target = "_blank";
+          enlace.rel = "noopener";
+          valor.appendChild(enlace);
+        }
+        celda.append(crear("span", "label", etiqueta), valor);
         info.appendChild(celda);
       }
       const pol = $("#politicas");

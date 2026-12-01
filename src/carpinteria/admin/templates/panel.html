@@ -13,6 +13,11 @@
 </header>
 
 <section class="kpis">
+  <a class="tarjeta kpi {{ 'alerta' if datos.borradores }}" href="/admin/presupuestos?estado=borrador">
+    <span class="etiqueta">Solicitudes por revisar</span>
+    <span class="cifra">{{ datos.borradores }}</span>
+    <span class="nota">Presupuestos en borrador: pon el precio y envíalos</span>
+  </a>
   <a class="tarjeta kpi" href="/admin/clientes">
     <span class="etiqueta">Clientes</span>
     <span class="cifra">{{ datos.clientes }}</span>

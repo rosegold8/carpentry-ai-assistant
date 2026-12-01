@@ -7,6 +7,19 @@
     <h1>{{ rec.etiqueta(registro) }}</h1>
   </div>
   <div class="acciones">
+    {% if whatsapp %}
+      {% if whatsapp.url %}
+      <a class="boton whatsapp" href="{{ whatsapp.url }}" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
+      {% else %}
+      <span class="boton desactivado" title="{{ whatsapp.motivo }}" aria-disabled="true">Enviar por WhatsApp</span>
+      {% endif %}
+      {% if registro.estado == 'borrador' %}
+      <form method="post" action="/admin/presupuestos/{{ registro.id }}/enviado">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button type="submit" class="boton">Marcar como enviado</button>
+      </form>
+      {% endif %}
+    {% endif %}
     <a class="boton primario" href="/admin/{{ rec.nombre }}/{{ registro.id }}/editar">Editar</a>
     {% if usuario.rol == 'admin' %}
     <form method="post" action="/admin/{{ rec.nombre }}/{{ registro.id }}/borrar" data-confirmar="¿Borrar este {{ rec.singular }}? No se puede deshacer.">
@@ -16,6 +29,15 @@
     {% endif %}
   </div>
 </header>
+
+{% if whatsapp %}
+<section class="tarjeta">
+  <h2>Mensaje para WhatsApp</h2>
+  {% if whatsapp.motivo %}<p class="aviso aviso-error">{{ whatsapp.motivo }}</p>{% endif %}
+  <p class="nota">El botón abre WhatsApp Web con este texto escrito. Revísalo allí y pulsa «Enviar»; después, marca el presupuesto como enviado.</p>
+  <pre class="mensaje-whatsapp">{{ whatsapp.mensaje }}</pre>
+</section>
+{% endif %}
 
 <section class="tarjeta">
   <dl class="ficha">

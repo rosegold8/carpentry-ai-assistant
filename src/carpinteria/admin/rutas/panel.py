@@ -28,6 +28,8 @@ def indicadores(db, hoy: date | None = None) -> dict:
                            .where(m.Factura.estado == "emitida")).one()
     return {
         "anio": hoy.year,
+        "borradores": db.scalar(select(func.count()).select_from(m.Presupuesto)
+                                .where(m.Presupuesto.estado == "borrador")),
         "clientes": db.scalar(select(func.count()).select_from(m.Cliente)),
         "presupuestos_abiertos": abiertos[0],
         "importe_abierto": Decimal(abiertos[1]),

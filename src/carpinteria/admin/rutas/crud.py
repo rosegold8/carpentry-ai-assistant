@@ -10,6 +10,7 @@ from sqlalchemy import select
 
 from ...db import get_db
 from .. import repositorio as repo
+from ..envio import datos_whatsapp
 from ..modelos import TIPOS_DOCUMENTO
 from ..plantillas import render
 from ..recursos import Recurso
@@ -122,9 +123,10 @@ def detalle(request: Request, recurso: str, registro_id: int, sesion=Depends(cua
     rec = repo.recurso_o_404(recurso)
     registro = repo.obtener_o_404(db, rec, registro_id)
     documentos = repo.documentos_de(db, rec.entidad, registro.id) if rec.entidad else []
+    whatsapp = datos_whatsapp(db, registro) if rec.nombre == "presupuestos" else None
     return render(request, "detalle.html", sesion, rec=rec, registro=registro,
                   refs=repo.etiquetas_ref(db, rec, [registro]), hijos=repo.hijos_de(db, rec, registro),
-                  documentos=documentos, tipos_documento=TIPOS_DOCUMENTO)
+                  documentos=documentos, tipos_documento=TIPOS_DOCUMENTO, whatsapp=whatsapp)
 
 
 @router.get("/{recurso}/{registro_id}/editar")
@@ -150,6 +152,18 @@ def actualizar(request: Request, recurso: str, registro_id: int, sesion=Depends(
     except repo.ErrorGuardado as error:
         return _form(request, sesion, db, rec, dict(form), registro=registro, error=str(error), volver=volver)
     return RedirectResponse(_con_msg(volver or f"/admin/{rec.nombre}/{registro.id}", "guardado"), 303)
+
+
+@router.post("/presupuestos/{registro_id}/enviado")
+def marcar_enviado(registro_id: int, sesion=Depends(cualquiera), form=Depends(leer_form),
+                   db=Depends(get_db)):
+    """Tras enviarlo por WhatsApp: el borrador pasa a «enviado»."""
+    rec = repo.recurso_o_404("presupuestos")
+    registro = repo.obtener_o_404(db, rec, registro_id)
+    if registro.estado == "borrador":
+        registro.estado = "enviado"
+        db.commit()
+    return RedirectResponse(_con_msg(f"/admin/presupuestos/{registro.id}", "enviado"), 303)
 
 
 @router.post("/{recurso}/{registro_id}/borrar")

@@ -9,9 +9,6 @@ class AsistenteFalso:
     def preguntar(self, pregunta):
         return f"Respuesta a: {pregunta}"
 
-    def cotizar(self, peticion):
-        return {"respuesta": "Cotización lista", "cotizaciones": [{"total": 405}], "total": 405}
-
 
 app.dependency_overrides[obtener_asistente] = AsistenteFalso
 cliente = TestClient(app)
@@ -21,13 +18,16 @@ def test_raiz_sirve_la_interfaz_web():
     r = cliente.get("/")
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
-    assert "/cotizar" in r.text
+    assert "/solicitudes" in r.text
+    assert "/cotizar" not in r.text
 
 
-def test_catalogo():
+def test_catalogo_publico_sin_precios():
     datos = cliente.get("/catalogo").json()
     assert "roble" in datos["materiales"]
-    assert datos["negocio"]["moneda"] == "USD"
+    assert "stock_m2" in datos["materiales"]["roble"]
+    assert "precio_m2" not in datos["materiales"]["roble"]
+    assert "mano_de_obra" not in datos["productos"]["mesa"]
 
 
 def test_salud():
@@ -40,12 +40,10 @@ def test_preguntar():
     assert r.json() == {"respuesta": "Respuesta a: ¿Qué maderas usan?"}
 
 
-def test_cotizar():
-    r = cliente.post("/cotizar", json={"peticion": "una mesa de roble"})
-    assert r.status_code == 200
-    assert r.json()["total"] == 405
+def test_cotizar_automatico_ya_no_existe():
+    assert cliente.post("/cotizar", json={"peticion": "una mesa de roble"}).status_code in (404, 405)
 
 
-def test_peticion_vacia_es_rechazada():
-    r = cliente.post("/cotizar", json={"peticion": ""})
+def test_pregunta_vacia_es_rechazada():
+    r = cliente.post("/preguntar", json={"pregunta": ""})
     assert r.status_code == 422

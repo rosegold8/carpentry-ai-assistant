@@ -7,8 +7,9 @@ Rama `feature/admin-mariadb-drive` · 10 de noviembre de 2026.
 
 El panel es un paquete nuevo, `src/carpinteria/admin/`, montado en `/admin` dentro de la misma app FastAPI.
 Usa MariaDB 11.4 (base `Database_Carpentry`) y guarda los archivos en Google Drive con OAuth.
-La web pública (`/`, `/catalogo`, `/preguntar`, `/cotizar`, `/salud`) no toca la base de datos y sigue
-funcionando aunque MariaDB o Drive fallen.
+La web pública (`/`, `/catalogo`, `/preguntar`, `/salud`) no toca la base de datos y sigue
+funcionando aunque MariaDB o Drive fallen. La excepción es `POST /solicitudes` (formulario «Pide tu presupuesto»),
+que guarda la solicitud como presupuesto en borrador; si la BD no responde, devuelve 503 y pide escribir por WhatsApp.
 
 | Qué | Estado |
 | --- | --- |

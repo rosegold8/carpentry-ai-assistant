@@ -146,6 +146,8 @@ _LISTA = [
             Campo("valido_hasta", "Válido hasta", "fecha", en_lista=False),
             Campo("estado", "Estado", "opciones", requerido=True, opciones=ESTADOS_PRESUPUESTO),
             Campo("total", "Total (con impuestos)", "decimal", ayuda="Se recalcula con las líneas"),
+            Campo("solicitud", "Solicitud del cliente", "textarea", en_lista=False,
+                  ayuda="Lo que pidió el cliente en el formulario de la web"),
         ),
         etiqueta=lambda r: r.numero,
         busqueda=("numero",),

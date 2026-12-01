@@ -13,14 +13,16 @@ from . import config
 from .admin import RUTA_ESTATICOS, cabeceras_admin
 from .admin import router as router_admin
 from .asistente import AsistenteCarpinteria
-from .catalogo import cargar_catalogo
+from .catalogo import catalogo_publico
+from .solicitudes import router as router_solicitudes
 
 # Página web (HTML + CSS + JS en un solo archivo) que consume esta misma API.
 PAGINA_WEB = Path(__file__).parent / "web" / "index.html"
 
 app = FastAPI(
-    title="Asistente de IA - Carpintería DecoJerry",
-    description="Responde preguntas del negocio y genera cotizaciones de muebles a medida con IA (Llama vía Groq).",
+    title="DecoJerry · Muebles a medida en Caracas",
+    description=("Web de DecoJerry: chat de dudas generales (sin precios) y formulario de solicitud "
+                 "de presupuesto que llega al panel /admin como borrador."),
     version="1.0.0",
 )
 # Panel /admin (MariaDB + Drive). La BD solo se abre al visitar /admin, así que la
@@ -28,6 +30,8 @@ app = FastAPI(
 app.mount("/admin/static", StaticFiles(directory=RUTA_ESTATICOS), name="admin_static")
 app.include_router(router_admin)
 app.middleware("http")(cabeceras_admin)
+# Formulario público «Pide tu presupuesto»: crea presupuestos en borrador.
+app.include_router(router_solicitudes)
 
 
 # --- Modelos de entrada y salida (Pydantic valida los datos automáticamente) ---
@@ -38,16 +42,6 @@ class Pregunta(BaseModel):
 
 class RespuestaPregunta(BaseModel):
     respuesta: str
-
-
-class PeticionCotizacion(BaseModel):
-    peticion: str = Field(..., min_length=3, max_length=1000, examples=["Quiero una mesa de roble de 2 m por 1 m"])
-
-
-class Cotizacion(BaseModel):
-    respuesta: str
-    cotizaciones: list[dict]
-    total: float
 
 
 # --- Dependencia: crea el asistente una sola vez y lo reutiliza ---
@@ -86,17 +80,15 @@ def salud() -> dict:
 
 @app.get("/catalogo")
 def catalogo() -> dict:
-    """Catálogo del negocio: materiales con precio y stock, productos y políticas."""
-    return cargar_catalogo()
+    """Catálogo público del negocio: maderas con stock, productos y políticas (sin precios)."""
+    return catalogo_publico()
 
 
 @app.post("/preguntar", response_model=RespuestaPregunta)
 def preguntar(datos: Pregunta, asistente: AsistenteCarpinteria = Depends(obtener_asistente)):
-    """Pregunta general sobre la carpintería: horarios, materiales, garantías..."""
+    """Duda general sobre el taller: horarios, maderas, garantías... Nunca responde con precios."""
     return {"respuesta": asistente.preguntar(datos.pregunta)}
 
 
-@app.post("/cotizar", response_model=Cotizacion)
-def cotizar(datos: PeticionCotizacion, asistente: AsistenteCarpinteria = Depends(obtener_asistente)):
-    """Genera una cotización a partir de una petición en lenguaje natural."""
-    return asistente.cotizar(datos.peticion)
+# El antiguo POST /cotizar (precio automático) se retiró: los precios los pone el taller
+# en el panel y se envían por WhatsApp. Ver solicitudes.py.
