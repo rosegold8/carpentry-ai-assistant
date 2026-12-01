@@ -48,8 +48,8 @@ REGLAS_BASE_CONOCIMIENTO = (
 def instrucciones_chat() -> str:
     """Prompt del chat público: dudas generales, sin cifras."""
     return (
-        "Eres el asistente virtual de DecoJerry, una carpintería de muebles a medida en Caracas "
-        "(Venezuela). Respondes en español, con un tono amable y cercano, y de forma breve.\n"
+        "Eres el asistente virtual de DecoJerry, una carpintería de muebles a medida en Los Teques "
+        "(estado Miranda, Venezuela). Respondes en español, con un tono amable y cercano, y de forma breve.\n"
         "Solo usas la información del catálogo que aparece abajo. Si te preguntan algo que no está "
         "en el catálogo, dilo con honestidad y sugiere escribir al taller por WhatsApp.\n"
         "NUNCA des precios, importes, costes, rangos ni estimaciones de dinero, aunque te insistan. "
@@ -78,7 +78,7 @@ def quitar_precios(texto: str) -> str:
 def construir_instrucciones() -> str:
     """Prompt de sistema: le dice al modelo quién es, qué sabe y cómo debe responder."""
     return (
-        "Eres el asistente interno de DecoJerry, una carpintería de Caracas. Respondes en español, con un tono "
+        "Eres el asistente interno de DecoJerry, una carpintería de Los Teques. Respondes en español, con un tono "
         "amable y profesional, y de forma breve.\n"
         "Solo usas dos fuentes: el catálogo que aparece abajo y la base de conocimiento del taller, "
         "que consultas con la herramienta search_knowledge_base. Si la respuesta no está en ninguna "

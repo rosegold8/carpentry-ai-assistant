@@ -2,8 +2,8 @@
   "_nota": "Inventario literal de todo el texto de la web (src/carpinteria/web/index.html en main). Los componentes leen de aquí; no se escribe texto a mano. Las marcas *…* indican el tramo en cursiva (Instrument Serif). Los textos de 'catalogo' no viven aquí: llegan en vivo desde GET /catalogo (data/catalogo.json).",
   "meta": {
     "idioma": "es",
-    "titulo": "DecoJerry · Muebles a medida en Caracas",
-    "descripcion": "DecoJerry: carpintería de muebles a medida en Caracas. Pide tu presupuesto sin compromiso y te respondemos por WhatsApp."
+    "titulo": "DecoJerry · Muebles a medida en Los Teques",
+    "descripcion": "DecoJerry: carpintería de muebles a medida en Los Teques. Pide tu presupuesto sin compromiso y te respondemos por WhatsApp."
   },
   "cabecera": {
     "logo": "DecoJerry",
@@ -48,14 +48,14 @@
       }
     ],
     "enlace_flecha": "↗",
-    "pie_menu_marca": "DecoJerry · Caracas",
+    "pie_menu_marca": "DecoJerry · Los Teques",
     "pie_menu_enlace": {
       "texto": "Pide tu presupuesto ↗",
       "href": "#asistente"
     }
   },
   "portada": {
-    "etiqueta": "Carpintería de muebles a medida · Caracas",
+    "etiqueta": "Carpintería de muebles a medida · Los Teques",
     "titular": "Muebles a medida, *hechos para tu espacio.*",
     "entradilla": "Cuéntanos qué mueble necesitas y el maestro carpintero te prepara el presupuesto. Te lo enviamos por WhatsApp, sin compromiso.",
     "scroll": "Desliza para explorar",
@@ -177,7 +177,7 @@
   },
   "pie": {
     "marca": "DecoJerry",
-    "nota": "DecoJerry · Muebles a medida en Caracas",
+    "nota": "DecoJerry · Muebles a medida en Los Teques",
     "enlace": {
       "texto": "Pide tu presupuesto ↗",
       "href": "#asistente",
