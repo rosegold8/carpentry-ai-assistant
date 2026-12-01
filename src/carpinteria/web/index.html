@@ -602,7 +602,16 @@
       const info = $("#info-negocio");
       for (const [clave, etiqueta] of [["horario", "Horario"], ["direccion", "Dirección"], ["telefono", "Teléfono"]]) {
         const celda = crear("div", "info-cell");
-        celda.append(crear("span", "label", etiqueta), crear("p", "", negocio[clave]));
+        const valor = crear("p", "", clave === "telefono" ? "" : negocio[clave]);
+        if (clave === "telefono") {
+          // El teléfono abre el chat de WhatsApp del taller.
+          const enlace = crear("a", "", `${negocio.telefono} · WhatsApp`);
+          enlace.href = `https://wa.me/${negocio.telefono.replace(/\D/g, "")}`;
+          enlace.target = "_blank";
+          enlace.rel = "noopener";
+          valor.appendChild(enlace);
+        }
+        celda.append(crear("span", "label", etiqueta), valor);
         info.appendChild(celda);
       }
       const pol = $("#politicas");
