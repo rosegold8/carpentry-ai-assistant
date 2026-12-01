@@ -23,7 +23,7 @@ PAGINA_WEB = Path(__file__).parent / "web" / "index.html"
 ESTATICOS_WEB = Path(__file__).parent / "web" / "static"
 
 app = FastAPI(
-    title="DecoJerry · Muebles a medida en Caracas",
+    title="DecoJerry · Muebles a medida en Los Teques",
     description=("Web de DecoJerry: chat de dudas generales (sin precios) y formulario de solicitud "
                  "de presupuesto que llega al panel /admin como borrador."),
     version="1.0.0",
