@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 
 from ...catalogo import cargar_catalogo
 from ...db import get_db
+from ...rag import busqueda  # el módulo, no sus funciones: rag y admin se importan entre sí
 from .. import modelos as m
 from ..recursos import RECURSOS
 from ..repositorio import etiquetas_ref
@@ -54,5 +55,6 @@ def panel(request: Request, sesion=Depends(cualquiera), db=Depends(get_db)):
     facturas = db.scalars(select(m.Factura).where(m.Factura.estado == "emitida")
                           .order_by(m.Factura.fecha).limit(6)).all()
     return render(request, "panel.html", sesion, datos=indicadores(db), stock=stock_catalogo(),
+                  rag=busqueda.estadisticas(db),
                   presupuestos=presupuestos, refs_p=etiquetas_ref(db, rec_p, presupuestos),
                   facturas=facturas, refs_f=etiquetas_ref(db, rec_f, facturas))

@@ -45,3 +45,6 @@ deploy/
 db/
 docs/
 *.sql.gz
+logs/
+datos_privados/
+bandeja_salida/

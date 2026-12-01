@@ -7,8 +7,8 @@ como `datetime` con zona UTC, así se pueden comparar con datetime.now(timezone.
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import (BigInteger, Boolean, Date, DateTime, Enum, ForeignKey, Index, Integer,
-                        Numeric, String, Text, TypeDecorator, func)
+from sqlalchemy import (BigInteger, Boolean, Date, DateTime, Enum, Float, ForeignKey, Index, Integer,
+                        LargeBinary, Numeric, String, Text, TypeDecorator, func)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -249,3 +249,43 @@ class Documento(Base):
     subido_por: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id", ondelete="SET NULL"))
     subido_en: Mapped[datetime] = mapped_column(FechaHoraUTC, nullable=False, default=ahora,
                                                 server_default=func.now())
+
+
+# --- Base de conocimiento del asistente (RAG) ---
+# Documentos de data/knowledge troceados en fragmentos, cada uno con su vector
+# (embedding) para buscar por significado. No guardan datos de clientes.
+
+class DocumentoConocimiento(Base):
+    __tablename__ = "rag_documentos"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ruta: Mapped[str] = mapped_column(String(190), unique=True, nullable=False)  # nombre en data/knowledge
+    titulo: Mapped[str] = mapped_column(String(255), nullable=False)
+    hash_contenido: Mapped[str] = mapped_column(String(64), nullable=False)  # SHA-256 del archivo
+    modelo: Mapped[str] = mapped_column(String(150), nullable=False)  # modelo de embeddings usado
+    num_chunks: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    tamano_bytes: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    indexado_en: Mapped[datetime] = mapped_column(FechaHoraUTC, nullable=False, default=ahora,
+                                                  server_default=func.now())
+
+
+class ChunkConocimiento(Base):
+    __tablename__ = "rag_chunks"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    documento_id: Mapped[int] = mapped_column(ForeignKey("rag_documentos.id", ondelete="CASCADE"),
+                                              nullable=False, index=True)
+    orden: Mapped[int] = mapped_column(Integer, nullable=False)
+    seccion: Mapped[str] = mapped_column(String(255), nullable=False, default="", server_default="")
+    texto: Mapped[str] = mapped_column(Text, nullable=False)
+    hash_contenido: Mapped[str] = mapped_column(String(64), nullable=False)  # SHA-256 de lo que se vectoriza
+    embedding: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)  # float32, norma 1
+
+
+class ConsultaConocimiento(Base):
+    """Cada búsqueda del asistente: sirve para medir cuántas se quedan sin respuesta."""
+    __tablename__ = "rag_consultas"
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True)
+    consulta: Mapped[str] = mapped_column(String(300), nullable=False)
+    resultados: Mapped[int] = mapped_column(Integer, nullable=False)  # fragmentos que superaron el umbral
+    mejor_puntuacion: Mapped[float | None] = mapped_column(Float)
+    creado_en: Mapped[datetime] = mapped_column(FechaHoraUTC, nullable=False, default=ahora,
+                                                server_default=func.now(), index=True)

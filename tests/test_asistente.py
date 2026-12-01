@@ -16,14 +16,15 @@ def test_preguntar_devuelve_texto_del_modelo(cliente_falso):
     assert "DecoJerry" in primer_mensaje["content"]
 
 
-def test_el_chat_no_ve_precios_ni_herramientas(cliente_falso):
+def test_el_chat_no_ve_precios_ni_herramientas_de_precio(cliente_falso):
     cliente = cliente_falso([respuesta("Trabajamos cedro, roble, pino, nogal y MDF.")])
     asistente = AsistenteCarpinteria(cliente=cliente, modelo="modelo-de-prueba")
 
     asistente.preguntar("¿Qué maderas tienen?")
 
     llamada = cliente.llamadas[0]
-    assert "tools" not in llamada
+    # Su única herramienta es la base de conocimiento: ni calcular_precio ni consultar_stock.
+    assert [h["function"]["name"] for h in llamada["tools"]] == ["search_knowledge_base"]
     sistema = llamada["messages"][0]["content"]
     assert "precio_m2" not in sistema and "mano_de_obra" not in sistema
     assert "NUNCA des precios" in sistema
@@ -76,3 +77,16 @@ def test_cotizar_informa_errores_de_herramienta_al_modelo(cliente_falso):
 
     assert resultado["total"] == 0
     assert "error" in json.loads(cliente.llamadas[1]["messages"][-1]["content"])
+
+
+def test_el_chat_no_ejecuta_calcular_precio_aunque_el_modelo_lo_pida(cliente_falso):
+    cliente = cliente_falso([
+        respuesta(None, llamada_herramienta("calcular_precio", {"producto": "mesa", "material": "roble",
+                                                                "largo_m": 2, "ancho_m": 1})),
+        respuesta("Rellena el formulario y te enviamos el presupuesto."),
+    ])
+
+    AsistenteCarpinteria(cliente=cliente, modelo="m").preguntar("¿Cuánto cuesta una mesa?")
+
+    resultado = json.loads(cliente.llamadas[1]["messages"][-1]["content"])
+    assert "total" not in resultado and "no disponible" in resultado["error"]
