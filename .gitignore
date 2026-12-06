@@ -31,3 +31,7 @@ clientescry.sqbpro
 logs/
 datos_privados/
 bandeja_salida/
+
+# Herramientas de bocetos y BIM (Node)
+herramientas/bocetos-bim/node_modules/
+herramientas/bocetos-bim/visor/dist/

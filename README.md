@@ -93,6 +93,7 @@ carpentry-ai-assistant/
 ├── scripts/                 # crear_admin, indexar_conocimiento, drive_autorizar, subir_backup, backup_bd.sh
 ├── deploy/                  # docker-compose.prod.yml y Caddyfile (VPS)
 ├── tests/                   # Pruebas con pytest (IA y Drive simulados)
+├── herramientas/bocetos-bim/ # Bocetos (Excalidraw, rough.js) y modelos BIM (CityJSON, IFC, ifcJSON); ver su README
 ├── .env.example
 ├── requirements.txt
 └── pyproject.toml

@@ -1,0 +1,865 @@
+{
+ "type": "ifcJSON",
+ "version": "0.0.1",
+ "schemaIdentifier": "IFC4",
+ "originatingSystem": "DecoJerry bocetos-bim (rosegold8/carpentry-ai-assistant)",
+ "preprocessorVersion": "IfcOpenShell 0.9.0.post1",
+ "timeStamp": "2026-12-06T00:00:00",
+ "data": [
+  {
+   "type": "Project",
+   "globalId": "5603e853-2100-5483-877d-916e52137ae1",
+   "name": "DecoJerry",
+   "representationContexts": [
+    {
+     "type": "GeometricRepresentationContext",
+     "contextType": "Model",
+     "coordinateSpaceDimension": 3,
+     "precision": 1e-05,
+     "worldCoordinateSystem": {
+      "type": "Axis2Placement3D",
+      "location": {
+       "type": "CartesianPoint",
+       "coordinates": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "axis": {
+       "type": "Direction",
+       "directionRatios": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      },
+      "refDirection": {
+       "type": "Direction",
+       "directionRatios": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    }
+   ],
+   "unitsInContext": {
+    "type": "UnitAssignment",
+    "units": [
+     {
+      "type": "SIUnit",
+      "unitType": "LENGTHUNIT",
+      "name": "METRE"
+     },
+     {
+      "type": "SIUnit",
+      "unitType": "AREAUNIT",
+      "name": "SQUARE_METRE"
+     },
+     {
+      "type": "SIUnit",
+      "unitType": "VOLUMEUNIT",
+      "name": "CUBIC_METRE"
+     },
+     {
+      "type": "SIUnit",
+      "unitType": "PLANEANGLEUNIT",
+      "name": "RADIAN"
+     }
+    ]
+   }
+  },
+  {
+   "type": "Furniture",
+   "globalId": "ceb002c3-ca59-53f1-a64e-bfeb8b89692e",
+   "name": "Librero de 4 repisas",
+   "description": "Pino laqueado blanco",
+   "objectPlacement": {
+    "type": "LocalPlacement",
+    "relativePlacement": {
+     "type": "Axis2Placement3D",
+     "location": {
+      "type": "CartesianPoint",
+      "coordinates": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "axis": {
+      "type": "Direction",
+      "directionRatios": [
+       0.0,
+       0.0,
+       1.0
+      ]
+     },
+     "refDirection": {
+      "type": "Direction",
+      "directionRatios": [
+       1.0,
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "representation": {
+    "type": "ProductDefinitionShape",
+    "representations": [
+     {
+      "type": "ShapeRepresentation",
+      "contextOfItems": {
+       "type": "GeometricRepresentationSubContext",
+       "contextIdentifier": "Body",
+       "contextType": "Model",
+       "parentContext": {
+        "type": "GeometricRepresentationContext",
+        "contextType": "Model",
+        "coordinateSpaceDimension": 3,
+        "precision": 1e-05,
+        "worldCoordinateSystem": {
+         "type": "Axis2Placement3D",
+         "location": {
+          "type": "CartesianPoint",
+          "coordinates": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         },
+         "axis": {
+          "type": "Direction",
+          "directionRatios": [
+           0.0,
+           0.0,
+           1.0
+          ]
+         },
+         "refDirection": {
+          "type": "Direction",
+          "directionRatios": [
+           1.0,
+           0.0,
+           0.0
+          ]
+         }
+        }
+       },
+       "targetView": "MODEL_VIEW"
+      },
+      "representationIdentifier": "Body",
+      "representationType": "SweptSolid",
+      "items": [
+       {
+        "type": "ExtrudedAreaSolid",
+        "sweptArea": {
+         "type": "ArbitraryClosedProfileDef",
+         "profileType": "AREA",
+         "outerCurve": {
+          "type": "IndexedPolyCurve",
+          "points": {
+           "type": "CartesianPointList2D",
+           "coordList": [
+            [
+             0.0,
+             0.0
+            ],
+            [
+             0.018000000000000002,
+             0.0
+            ],
+            [
+             0.018000000000000002,
+             0.3
+            ],
+            [
+             0.0,
+             0.3
+            ]
+           ]
+          },
+          "segments": [
+           {
+            "type": "LineIndex",
+            "value": [
+             1,
+             2,
+             3,
+             4,
+             1
+            ]
+           }
+          ]
+         }
+        },
+        "position": {
+         "type": "Axis2Placement3D",
+         "location": {
+          "type": "CartesianPoint",
+          "coordinates": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         },
+         "axis": {
+          "type": "Direction",
+          "directionRatios": [
+           0.0,
+           0.0,
+           1.0
+          ]
+         },
+         "refDirection": {
+          "type": "Direction",
+          "directionRatios": [
+           1.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "extrudedDirection": {
+         "type": "Direction",
+         "directionRatios": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        "depth": 1.8
+       },
+       {
+        "type": "ExtrudedAreaSolid",
+        "sweptArea": {
+         "type": "ArbitraryClosedProfileDef",
+         "profileType": "AREA",
+         "outerCurve": {
+          "type": "IndexedPolyCurve",
+          "points": {
+           "type": "CartesianPointList2D",
+           "coordList": [
+            [
+             0.0,
+             0.0
+            ],
+            [
+             0.018000000000000002,
+             0.0
+            ],
+            [
+             0.018000000000000002,
+             0.3
+            ],
+            [
+             0.0,
+             0.3
+            ]
+           ]
+          },
+          "segments": [
+           {
+            "type": "LineIndex",
+            "value": [
+             1,
+             2,
+             3,
+             4,
+             1
+            ]
+           }
+          ]
+         }
+        },
+        "position": {
+         "type": "Axis2Placement3D",
+         "location": {
+          "type": "CartesianPoint",
+          "coordinates": [
+           0.882,
+           0.0,
+           0.0
+          ]
+         },
+         "axis": {
+          "type": "Direction",
+          "directionRatios": [
+           0.0,
+           0.0,
+           1.0
+          ]
+         },
+         "refDirection": {
+          "type": "Direction",
+          "directionRatios": [
+           1.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "extrudedDirection": {
+         "type": "Direction",
+         "directionRatios": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        "depth": 1.8
+       },
+       {
+        "type": "ExtrudedAreaSolid",
+        "sweptArea": {
+         "type": "ArbitraryClosedProfileDef",
+         "profileType": "AREA",
+         "outerCurve": {
+          "type": "IndexedPolyCurve",
+          "points": {
+           "type": "CartesianPointList2D",
+           "coordList": [
+            [
+             0.0,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.3
+            ],
+            [
+             0.0,
+             0.3
+            ]
+           ]
+          },
+          "segments": [
+           {
+            "type": "LineIndex",
+            "value": [
+             1,
+             2,
+             3,
+             4,
+             1
+            ]
+           }
+          ]
+         }
+        },
+        "position": {
+         "type": "Axis2Placement3D",
+         "location": {
+          "type": "CartesianPoint",
+          "coordinates": [
+           0.018000000000000002,
+           0.0,
+           1.7819999999999998
+          ]
+         },
+         "axis": {
+          "type": "Direction",
+          "directionRatios": [
+           0.0,
+           0.0,
+           1.0
+          ]
+         },
+         "refDirection": {
+          "type": "Direction",
+          "directionRatios": [
+           1.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "extrudedDirection": {
+         "type": "Direction",
+         "directionRatios": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        "depth": 0.018000000000000002
+       },
+       {
+        "type": "ExtrudedAreaSolid",
+        "sweptArea": {
+         "type": "ArbitraryClosedProfileDef",
+         "profileType": "AREA",
+         "outerCurve": {
+          "type": "IndexedPolyCurve",
+          "points": {
+           "type": "CartesianPointList2D",
+           "coordList": [
+            [
+             0.0,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.3
+            ],
+            [
+             0.0,
+             0.3
+            ]
+           ]
+          },
+          "segments": [
+           {
+            "type": "LineIndex",
+            "value": [
+             1,
+             2,
+             3,
+             4,
+             1
+            ]
+           }
+          ]
+         }
+        },
+        "position": {
+         "type": "Axis2Placement3D",
+         "location": {
+          "type": "CartesianPoint",
+          "coordinates": [
+           0.018000000000000002,
+           0.0,
+           0.0
+          ]
+         },
+         "axis": {
+          "type": "Direction",
+          "directionRatios": [
+           0.0,
+           0.0,
+           1.0
+          ]
+         },
+         "refDirection": {
+          "type": "Direction",
+          "directionRatios": [
+           1.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "extrudedDirection": {
+         "type": "Direction",
+         "directionRatios": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        "depth": 0.018000000000000002
+       },
+       {
+        "type": "ExtrudedAreaSolid",
+        "sweptArea": {
+         "type": "ArbitraryClosedProfileDef",
+         "profileType": "AREA",
+         "outerCurve": {
+          "type": "IndexedPolyCurve",
+          "points": {
+           "type": "CartesianPointList2D",
+           "coordList": [
+            [
+             0.0,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.3
+            ],
+            [
+             0.0,
+             0.3
+            ]
+           ]
+          },
+          "segments": [
+           {
+            "type": "LineIndex",
+            "value": [
+             1,
+             2,
+             3,
+             4,
+             1
+            ]
+           }
+          ]
+         }
+        },
+        "position": {
+         "type": "Axis2Placement3D",
+         "location": {
+          "type": "CartesianPoint",
+          "coordinates": [
+           0.018000000000000002,
+           0.0,
+           1.4256
+          ]
+         },
+         "axis": {
+          "type": "Direction",
+          "directionRatios": [
+           0.0,
+           0.0,
+           1.0
+          ]
+         },
+         "refDirection": {
+          "type": "Direction",
+          "directionRatios": [
+           1.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "extrudedDirection": {
+         "type": "Direction",
+         "directionRatios": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        "depth": 0.018000000000000002
+       },
+       {
+        "type": "ExtrudedAreaSolid",
+        "sweptArea": {
+         "type": "ArbitraryClosedProfileDef",
+         "profileType": "AREA",
+         "outerCurve": {
+          "type": "IndexedPolyCurve",
+          "points": {
+           "type": "CartesianPointList2D",
+           "coordList": [
+            [
+             0.0,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.3
+            ],
+            [
+             0.0,
+             0.3
+            ]
+           ]
+          },
+          "segments": [
+           {
+            "type": "LineIndex",
+            "value": [
+             1,
+             2,
+             3,
+             4,
+             1
+            ]
+           }
+          ]
+         }
+        },
+        "position": {
+         "type": "Axis2Placement3D",
+         "location": {
+          "type": "CartesianPoint",
+          "coordinates": [
+           0.018000000000000002,
+           0.0,
+           1.0692
+          ]
+         },
+         "axis": {
+          "type": "Direction",
+          "directionRatios": [
+           0.0,
+           0.0,
+           1.0
+          ]
+         },
+         "refDirection": {
+          "type": "Direction",
+          "directionRatios": [
+           1.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "extrudedDirection": {
+         "type": "Direction",
+         "directionRatios": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        "depth": 0.018000000000000002
+       },
+       {
+        "type": "ExtrudedAreaSolid",
+        "sweptArea": {
+         "type": "ArbitraryClosedProfileDef",
+         "profileType": "AREA",
+         "outerCurve": {
+          "type": "IndexedPolyCurve",
+          "points": {
+           "type": "CartesianPointList2D",
+           "coordList": [
+            [
+             0.0,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.3
+            ],
+            [
+             0.0,
+             0.3
+            ]
+           ]
+          },
+          "segments": [
+           {
+            "type": "LineIndex",
+            "value": [
+             1,
+             2,
+             3,
+             4,
+             1
+            ]
+           }
+          ]
+         }
+        },
+        "position": {
+         "type": "Axis2Placement3D",
+         "location": {
+          "type": "CartesianPoint",
+          "coordinates": [
+           0.018000000000000002,
+           0.0,
+           0.7128
+          ]
+         },
+         "axis": {
+          "type": "Direction",
+          "directionRatios": [
+           0.0,
+           0.0,
+           1.0
+          ]
+         },
+         "refDirection": {
+          "type": "Direction",
+          "directionRatios": [
+           1.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "extrudedDirection": {
+         "type": "Direction",
+         "directionRatios": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        "depth": 0.018000000000000002
+       },
+       {
+        "type": "ExtrudedAreaSolid",
+        "sweptArea": {
+         "type": "ArbitraryClosedProfileDef",
+         "profileType": "AREA",
+         "outerCurve": {
+          "type": "IndexedPolyCurve",
+          "points": {
+           "type": "CartesianPointList2D",
+           "coordList": [
+            [
+             0.0,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.0
+            ],
+            [
+             0.8640000000000001,
+             0.3
+            ],
+            [
+             0.0,
+             0.3
+            ]
+           ]
+          },
+          "segments": [
+           {
+            "type": "LineIndex",
+            "value": [
+             1,
+             2,
+             3,
+             4,
+             1
+            ]
+           }
+          ]
+         }
+        },
+        "position": {
+         "type": "Axis2Placement3D",
+         "location": {
+          "type": "CartesianPoint",
+          "coordinates": [
+           0.018000000000000002,
+           0.0,
+           0.3563999999999996
+          ]
+         },
+         "axis": {
+          "type": "Direction",
+          "directionRatios": [
+           0.0,
+           0.0,
+           1.0
+          ]
+         },
+         "refDirection": {
+          "type": "Direction",
+          "directionRatios": [
+           1.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "extrudedDirection": {
+         "type": "Direction",
+         "directionRatios": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        "depth": 0.018000000000000002
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Building",
+   "globalId": "410ea509-27e7-5d92-8fca-38a329eea831",
+   "name": "Espacio del cliente"
+  },
+  {
+   "type": "BuildingStorey",
+   "globalId": "762c14ed-fb70-5e98-9125-435ac28b7b35",
+   "name": "Planta"
+  },
+  {
+   "type": "Site",
+   "globalId": "44f09875-2939-5d1c-8929-84e71f225fac",
+   "name": "Taller"
+  },
+  {
+   "type": "RelContainedInSpatialStructure",
+   "globalId": "ca875628-1fb5-553b-8dca-6efe9ef868b1",
+   "relatedElements": [
+    {
+     "type": "Furniture",
+     "ref": "ceb002c3-ca59-53f1-a64e-bfeb8b89692e"
+    }
+   ],
+   "relatingStructure": {
+    "type": "BuildingStorey",
+    "ref": "762c14ed-fb70-5e98-9125-435ac28b7b35"
+   }
+  },
+  {
+   "type": "RelAggregates",
+   "globalId": "24a251aa-c3b9-543e-a426-f369a0d75cc0",
+   "relatingObject": {
+    "type": "Project",
+    "ref": "5603e853-2100-5483-877d-916e52137ae1"
+   },
+   "relatedObjects": [
+    {
+     "type": "Site",
+     "ref": "44f09875-2939-5d1c-8929-84e71f225fac"
+    }
+   ]
+  },
+  {
+   "type": "RelAggregates",
+   "globalId": "6eace081-ed12-5996-be46-69cc555f67b9",
+   "relatingObject": {
+    "type": "Site",
+    "ref": "44f09875-2939-5d1c-8929-84e71f225fac"
+   },
+   "relatedObjects": [
+    {
+     "type": "Building",
+     "ref": "410ea509-27e7-5d92-8fca-38a329eea831"
+    }
+   ]
+  },
+  {
+   "type": "RelAggregates",
+   "globalId": "0af1df70-b457-51cb-ad61-ea5217edb5f5",
+   "relatingObject": {
+    "type": "Building",
+    "ref": "410ea509-27e7-5d92-8fca-38a329eea831"
+   },
+   "relatedObjects": [
+    {
+     "type": "BuildingStorey",
+     "ref": "762c14ed-fb70-5e98-9125-435ac28b7b35"
+    }
+   ]
+  }
+ ]
+}

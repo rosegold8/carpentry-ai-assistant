@@ -1,0 +1,22 @@
+{
+  "name": "decojerry-bocetos-bim",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Bocetos (Excalidraw + rough.js) y modelos BIM/3D (CityJSON + ifcJSON) de los muebles de DecoJerry",
+  "type": "module",
+  "scripts": {
+    "boceto": "node boceto.mjs",
+    "visor:build": "esbuild visor/visor.jsx --bundle --format=esm --minify --outfile=visor/dist/visor.js --loader:.woff2=file --define:process.env.NODE_ENV='\"production\"' --conditions=production",
+    "visor": "npm run visor:build && npx --yes http-server visor -p 5180 -c-1",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "roughjs": "4.6.6"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

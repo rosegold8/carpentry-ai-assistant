@@ -1,0 +1,11 @@
+{
+  "nombre": "Librero de 4 repisas",
+  "slug": "librero",
+  "material": "Pino laqueado blanco",
+  "unidades": "cm",
+  "ancho": 90,
+  "alto": 180,
+  "fondo": 30,
+  "grosor": 1.8,
+  "repisas": 4
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visor de bocetos · DecoJerry</title>
+  <link rel="stylesheet" href="dist/visor.css">
+  <style>
+    html, body, #app { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    #barra { position: fixed; z-index: 10; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center;
+             background: #fff; padding: 6px 10px; border-radius: 8px; box-shadow: 0 1px 6px #0003; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="barra">
+    <label>Abrir .excalidraw <input id="archivo" type="file" accept=".excalidraw,.json"></label>
+    <button id="exportar">Descargar SVG</button>
+    <span id="estado"></span>
+  </div>
+  <script type="module" src="dist/visor.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Herramientas de modelos 3D/BIM (no las necesita la web; van aparte por peso).
+cjio==0.10.1          # CityJSON: info, merge, export... (cjio archivo.city.json info)
+ifcopenshell==0.9.0.post1  # IFC4: crear, leer y validar modelos BIM
+pytest>=8

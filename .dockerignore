@@ -48,3 +48,6 @@ docs/
 logs/
 datos_privados/
 bandeja_salida/
+
+# Herramientas locales de bocetos y BIM: no van en la imagen de la web
+herramientas/
