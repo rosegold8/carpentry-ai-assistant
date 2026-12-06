@@ -1,6 +1,7 @@
 """Modelo 3D/BIM de un mueble a partir de sus medidas (mismo JSON que boceto.mjs).
 
     python modelo_bim.py ejemplos/librero.json [--out salidas]
+    python modelo_bim.py ejemplos/cocina-corredizas.piezas.json   (piezas de un .blend, ver desde_blend.py)
 
 Escribe tres archivos:
   <slug>.city.json  CityJSON 2.0: el mueble como BuildingFurniture (una caja sólida por pieza).
@@ -22,9 +23,11 @@ import ifcopenshell
 import ifcopenshell.api.aggregate
 import ifcopenshell.api.context
 import ifcopenshell.api.geometry
+import ifcopenshell.api.material
 import ifcopenshell.api.project
 import ifcopenshell.api.root
 import ifcopenshell.api.spatial
+import ifcopenshell.api.style
 import ifcopenshell.api.unit
 import ifcopenshell.guid
 from ifcopenshell.util.shape_builder import ShapeBuilder
@@ -37,6 +40,8 @@ SISTEMA = "DecoJerry bocetos-bim (rosegold8/carpentry-ai-assistant)"
 
 
 def leer_mueble(datos: dict) -> dict:
+    if isinstance(datos.get("piezas"), list):
+        return leer_piezas(datos)
     m = {"repisas": 0, "grosor": 1.8, **datos}
     for campo in ("ancho", "alto", "fondo", "grosor"):
         if not (isinstance(m[campo], (int, float)) and m[campo] > 0):
@@ -48,6 +53,37 @@ def leer_mueble(datos: dict) -> dict:
     m.setdefault("slug", "mueble")
     m.setdefault("nombre", m["slug"])
     return m
+
+
+def leer_piezas(datos: dict) -> dict:
+    """Ficha con piezas 3D de desde_blend.py: mallas trianguladas en metros."""
+    if not datos["piezas"]:
+        raise ValueError('"piezas" está vacía')
+    for p in datos["piezas"]:
+        malla = p.get("malla") or {}
+        if not malla.get("vertices") or not malla.get("caras"):
+            raise ValueError(f'la pieza "{p.get("nombre")}" no tiene malla')
+        if any(len(c) != 3 for c in malla["caras"]):
+            raise ValueError(f'la pieza "{p.get("nombre")}" no está triangulada')
+    m = {"modo": "piezas", **datos}
+    m.setdefault("slug", "mueble")
+    m.setdefault("nombre", m["slug"])
+    todos = [v for p in m["piezas"] for v in p["malla"]["vertices"]]
+    m["ancho"], m["fondo"], m["alto"] = (
+        round((max(v[i] for v in todos) - min(v[i] for v in todos)) * 100, 1) for i in range(3))
+    return m
+
+
+def grupos(m: dict) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for p in m["piezas"]:
+        out.setdefault(p.get("grupo") or p["nombre"], []).append(p)
+    return out
+
+
+def _rgb(hexa: str) -> tuple[float, float, float]:
+    h = (hexa or "#c8b49a").lstrip("#")
+    return tuple(round(int(h[i:i + 2], 16) / 255, 4) for i in (0, 2, 4))
 
 
 def piezas(m: dict) -> list[dict]:
@@ -82,7 +118,60 @@ def cajas(m: dict) -> list[dict]:
 CARAS = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
 
 
+def _slug_id(texto: str) -> str:
+    return texto.lower().replace("_", "-").replace(" ", "-")
+
+
+def cityjson_piezas(m: dict) -> dict:
+    """Un BuildingFurniture por grupo (MultiSurface de triángulos) con el color de cada material."""
+    escala = 0.001
+    indice: dict[tuple[int, int, int], int] = {}
+    materiales: dict[str, int] = {}
+    apariencia = []
+    hijos = {}
+    for grupo, lista in grupos(m).items():
+        superficies, valores = [], []
+        for p in lista:
+            mat = p.get("material") or "sin material"
+            if mat not in materiales:
+                materiales[mat] = len(apariencia)
+                apariencia.append({"name": mat, "diffuseColor": list(_rgb(p.get("color")))})
+            ids = [indice.setdefault(tuple(round(c / escala) for c in v), len(indice))
+                   for v in p["malla"]["vertices"]]
+            for a, b, c in p["malla"]["caras"]:
+                tri = [ids[a], ids[b], ids[c]]
+                if len(set(tri)) == 3:  # sin triángulos degenerados al redondear a mm
+                    superficies.append([tri])
+                    valores.append(materiales[mat])
+        hijos[f"{m['slug']}-{_slug_id(grupo)}"] = {
+            "type": "BuildingFurniture",
+            "parents": ["espacio-cliente"],
+            "attributes": {"grupo": grupo, "piezas": [p["nombre"] for p in lista]},
+            "geometry": [{"type": "MultiSurface", "lod": "2", "boundaries": superficies,
+                          "material": {"visual": {"values": valores}}}],
+        }
+    return {
+        "type": "CityJSON",
+        "version": "2.0",
+        "transform": {"scale": [escala] * 3, "translate": [0.0, 0.0, 0.0]},
+        "metadata": {"title": f"{m['nombre']} · DecoJerry", "referenceDate": "2026-12-06"},
+        "CityObjects": {
+            "espacio-cliente": {
+                "type": "Building",
+                "attributes": {"descripcion": "Espacio del cliente donde va el mueble", "mueble": m["nombre"],
+                               "ancho_cm": m["ancho"], "alto_cm": m["alto"], "fondo_cm": m["fondo"]},
+                "children": list(hijos),
+            },
+            **hijos,
+        },
+        "appearance": {"materials": apariencia},
+        "vertices": [list(v) for v in indice],
+    }
+
+
 def cityjson(m: dict) -> dict:
+    if m.get("modo") == "piezas":
+        return cityjson_piezas(m)
     escala = 0.001  # vértices enteros en mm
     indice: dict[tuple[int, int, int], int] = {}  # vértices compartidos entre piezas, sin duplicar
     solidos = []
@@ -143,6 +232,11 @@ def ifc(m: dict) -> ifcopenshell.file:
     ifcopenshell.api.aggregate.assign_object(f, relating_object=sitio, products=[edificio])
     ifcopenshell.api.aggregate.assign_object(f, relating_object=edificio, products=[planta])
 
+    if m.get("modo") == "piezas":
+        _ifc_piezas(f, m, planta, cuerpo)
+        _guids_estables(f, m)
+        return f
+
     mueble = ifcopenshell.api.root.create_entity(f, ifc_class="IfcFurniture", name=m["nombre"])
     mueble.Description = m.get("material") or None
     ifcopenshell.api.geometry.edit_object_placement(f, product=mueble)
@@ -156,10 +250,58 @@ def ifc(m: dict) -> ifcopenshell.file:
         items.append(sb.extrude(perfil, magnitude=dz, position=(x, y, z)))
     rep = sb.get_representation(cuerpo, items)
     ifcopenshell.api.geometry.assign_representation(f, product=mueble, representation=rep)
-    # GlobalId estables (derivados del slug): regenerar el mismo mueble da el mismo archivo.
+    _guids_estables(f, m)
+    return f
+
+
+def _guids_estables(f: ifcopenshell.file, m: dict) -> None:
+    """GlobalId derivados del slug: regenerar el mismo mueble da el mismo archivo."""
     for i, e in enumerate(f.by_type("IfcRoot")):
         e.GlobalId = ifcopenshell.guid.compress(uuid.uuid5(uuid.NAMESPACE_URL, f"decojerry/{m['slug']}/{i}").hex)
-    return f
+
+
+def _ifc_piezas(f: ifcopenshell.file, m: dict, planta, cuerpo) -> None:
+    """Un IfcFurniture por grupo; cada pieza es un IfcTriangulatedFaceSet con el color de su material."""
+    estilos, materiales = {}, {}
+    for p in m["piezas"]:
+        nombre = p.get("material") or "sin material"
+        if nombre in estilos:
+            continue
+        estilo = ifcopenshell.api.style.add_style(f, name=nombre)
+        r, g, b = _rgb(p.get("color"))
+        ifcopenshell.api.style.add_surface_style(
+            f, style=estilo, ifc_class="IfcSurfaceStyleShading",
+            attributes={"SurfaceColour": {"Name": None, "Red": r, "Green": g, "Blue": b}})
+        material = ifcopenshell.api.material.add_material(f, name=nombre, category="wood")
+        ifcopenshell.api.style.assign_material_style(f, material=material, style=estilo, context=cuerpo)
+        estilos[nombre], materiales[nombre] = estilo, material
+
+    sb = ShapeBuilder(f)
+    muebles = []
+    for grupo, lista in grupos(m).items():
+        mueble = ifcopenshell.api.root.create_entity(f, ifc_class="IfcFurniture", name=grupo.replace("_", " "))
+        mueble.Description = m["nombre"]
+        ifcopenshell.api.geometry.edit_object_placement(f, product=mueble)
+        items = []
+        for p in lista:
+            puntos = f.createIfcCartesianPointList3D([tuple(float(c) for c in v) for v in p["malla"]["vertices"]])
+            caras = [tuple(i + 1 for i in c) for c in p["malla"]["caras"]]
+            item = f.createIfcTriangulatedFaceSet(puntos, None, None, caras, None)
+            ifcopenshell.api.style.assign_item_style(f, item=item, style=estilos[p.get("material") or "sin material"])
+            items.append(item)
+        rep = sb.get_representation(cuerpo, items, "Tessellation")
+        ifcopenshell.api.geometry.assign_representation(f, product=mueble, representation=rep)
+        usados = list(dict.fromkeys(p.get("material") or "sin material" for p in lista))
+        if len(usados) == 1:
+            ifcopenshell.api.material.assign_material(f, products=[mueble], material=materiales[usados[0]])
+        else:
+            conjunto = ifcopenshell.api.material.add_material_set(
+                f, name=grupo, set_type="IfcMaterialConstituentSet")
+            for u in usados:
+                ifcopenshell.api.material.add_constituent(f, constituent_set=conjunto, material=materiales[u])
+            ifcopenshell.api.material.assign_material(f, products=[mueble], material=conjunto)
+        muebles.append(mueble)
+    ifcopenshell.api.spatial.assign_container(f, relating_structure=planta, products=muebles)
 
 
 # ---------- IFC -> ifcJSON ----------
@@ -224,10 +366,11 @@ def generar(entrada: Path, salida: Path) -> dict[str, Path]:
         "ifc": salida / f"{m['slug']}.ifc",
         "ifcjson": salida / f"{m['slug']}.ifc.json",
     }
-    rutas["cityjson"].write_text(json.dumps(cityjson(m), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    sangria = None if m.get("modo") == "piezas" else 1  # mallas grandes: JSON compacto
+    rutas["cityjson"].write_text(json.dumps(cityjson(m), ensure_ascii=False, indent=sangria) + "\n", encoding="utf-8")
     modelo = ifc(m)
     modelo.write(str(rutas["ifc"]))
-    rutas["ifcjson"].write_text(json.dumps(ifc_a_ifcjson(modelo), ensure_ascii=False, indent=1) + "\n",
+    rutas["ifcjson"].write_text(json.dumps(ifc_a_ifcjson(modelo), ensure_ascii=False, indent=sangria) + "\n",
                                 encoding="utf-8")
     return rutas
 

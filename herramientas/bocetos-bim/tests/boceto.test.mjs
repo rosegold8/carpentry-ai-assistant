@@ -39,3 +39,14 @@ test("medidas imposibles dan error claro", () => {
   assert.throws(() => leerMueble({ ancho: 0, alto: 10, fondo: 10 }), /ancho/);
   assert.throws(() => leerMueble({ ancho: 50, alto: 10, fondo: 10, repisas: 9 }), /repisas/);
 });
+
+test("piezas de un .blend: un rectángulo por pieza y cotas del conjunto", () => {
+  const datos = JSON.parse(readFileSync(new URL("../ejemplos/cocina-corredizas.piezas.json", import.meta.url), "utf8"));
+  const m = leerMueble(datos);
+  assert.equal(m.modo, "piezas");
+  assert.deepEqual([m.ancho, m.alto], [346, 222]);
+  const els = archivoExcalidraw(m).elements;
+  assert.equal(els.filter((e) => e.type === "rectangle").length, datos.piezas.length);
+  assert.ok(els.some((e) => e.type === "text" && e.text === "346 cm"));
+  assert.throws(() => leerMueble({ piezas: [] }), /vacía/);
+});

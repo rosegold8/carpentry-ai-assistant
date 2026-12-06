@@ -18,6 +18,21 @@ Todo sale de un JSON con las medidas en centímetros (ejemplo: [`ejemplos/librer
 
 Los resultados del ejemplo están en [`salidas/`](salidas/).
 
+### Desde un modelo de Blender
+
+Si el mueble ya está modelado, `desde_blend.py` saca sus piezas (mallas en metros, con material y color) a un JSON de piezas que los otros dos scripts entienden. Ejemplo: la cocina con puertas corredizas (`cocina-corredizas_final.blend`, 68 piezas, 3,46 × 0,64 × 2,22 m):
+
+```powershell
+# Necesita bpy: pip install bpy (en su propio entorno) o ejecutarlo dentro de Blender
+python desde_blend.py D:uta\cocina-corredizas_final.blend --nombre "Cocina con puertas corredizas"
+#   o: blender -b --python desde_blend.py -- D:uta\cocina-corredizas_final.blend
+
+node boceto.mjs ejemplos\cocina-corredizas.piezas.json
+python modelo_bim.py ejemplos\cocina-corredizas.piezas.json
+```
+
+El grupo de cada pieza es el nombre del objeto sin el número (`Frente_003` → `Frente`). En CityJSON cada grupo es un `BuildingFurniture` con los colores de sus materiales, y en IFC es un `IfcFurniture` con sus materiales y colores. El suelo (`Piso`) se excluye; con `--excluir` puedes quitar otros grupos.
+
 ## 1. Instalar (una vez)
 
 Requisitos: Node 20 o superior y Python 3.11 o superior. En Windows, desde PowerShell:

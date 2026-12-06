@@ -1,6 +1,7 @@
 // Boceto frontal de un mueble a partir de sus medidas.
 //
 //   node boceto.mjs ejemplos/librero.json [--out salidas]
+//   node boceto.mjs ejemplos/cocina-corredizas.piezas.json   (piezas sacadas de un .blend con desde_blend.py)
 //
 // Escribe dos archivos con el mismo dibujo:
 //   <slug>.excalidraw  JSON abierto de Excalidraw (array `elements`): se abre y se edita
@@ -19,8 +20,9 @@ const TINTA = "#3b2a1a"; // marrón oscuro del logo
 const MADERA = "#e9d8bd";
 const FUENTE_SVG = "Virgil, 'Segoe Print', 'Comic Sans MS', cursive";
 
-/** Valida y completa la ficha del mueble (medidas en cm). */
+/** Valida y completa la ficha del mueble: medidas en cm, o una lista de `piezas` en metros. */
 export function leerMueble(datos) {
+  if (Array.isArray(datos.piezas)) return leerPiezas(datos);
   const m = { repisas: 0, grosor: 1.8, ...datos };
   for (const campo of ["ancho", "alto", "fondo", "grosor"]) {
     if (!(typeof m[campo] === "number" && m[campo] > 0)) {
@@ -32,6 +34,26 @@ export function leerMueble(datos) {
   m.slug ??= "mueble";
   m.nombre ??= m.slug;
   return m;
+}
+
+/** Ficha con piezas 3D (malla en metros, de desde_blend.py): calcula la caja de cada pieza en cm. */
+function leerPiezas(datos) {
+  if (!datos.piezas.length) throw new Error('"piezas" está vacía');
+  const cajas = datos.piezas.map((p) => {
+    const v = p.malla?.vertices;
+    if (!Array.isArray(v) || !v.length) throw new Error(`la pieza "${p.nombre}" no tiene vértices`);
+    const min = [0, 1, 2].map((i) => Math.min(...v.map((q) => q[i])) * 100);
+    const max = [0, 1, 2].map((i) => Math.max(...v.map((q) => q[i])) * 100);
+    return { nombre: p.nombre, grupo: p.grupo ?? "", material: p.material ?? "", color: p.color ?? MADERA, min, max };
+  });
+  const ext = (i, f) => f(...cajas.map((c) => (f === Math.min ? c.min[i] : c.max[i])));
+  const r = (x) => Math.round(x * 10) / 10;
+  return {
+    modo: "piezas", slug: datos.slug ?? "mueble", nombre: datos.nombre ?? datos.slug ?? "mueble",
+    material: datos.material, cajas,
+    ancho: r(ext(0, Math.max) - ext(0, Math.min)), fondo: r(ext(1, Math.max) - ext(1, Math.min)),
+    alto: r(ext(2, Math.max) - ext(2, Math.min)), z0: ext(2, Math.min), x0: ext(0, Math.min),
+  };
 }
 
 /** Piezas del mueble en vista frontal, en cm, con el origen arriba a la izquierda. */
@@ -80,17 +102,38 @@ function flecha(id, seed, x1, y1, x2, y2) {
   };
 }
 
+/** Rectángulos de la vista frontal de un mueble hecho de piezas 3D, de atrás hacia delante. */
+function rectangulosDePiezas(m) {
+  const S = ESCALA, { x: X, y: Y } = ORIGEN;
+  // En Blender el frente mira a -y: se dibuja primero lo de más atrás (y mayor).
+  const orden = [...m.cajas].sort((a, b) => b.min[1] + b.max[1] - (a.min[1] + a.max[1]));
+  return orden.map((c, i) => {
+    const w = c.max[0] - c.min[0], h = c.max[2] - c.min[2];
+    const x = c.min[0] - m.x0, y = m.alto - (c.max[2] - m.z0);
+    const fina = Math.min(w, h) < 3;
+    return {
+      ...base("rectangle", `pieza-${i + 1}`, 2000 + i, X + x * S, Y + y * S, w * S, h * S),
+      backgroundColor: c.color, fillStyle: "solid", strokeWidth: fina ? 1 : 1.5, roughness: fina ? 0.5 : 1,
+      customData: { pieza: c.nombre, grupo: c.grupo, material: c.material, cm: { x, y, ancho: w, alto: h } },
+    };
+  });
+}
+
 /** Elementos de Excalidraw (en píxeles) para el boceto frontal con cotas. */
 export function elementosExcalidraw(m) {
   const S = ESCALA, { x: X, y: Y } = ORIGEN;
   let seed = 1000;
   const els = [];
-  for (const p of piezas(m)) {
-    seed++;
-    els.push({
-      ...base("rectangle", `pieza-${els.length + 1}`, seed, X + p.x * S, Y + p.y * S, p.w * S, p.h * S),
-      backgroundColor: MADERA, customData: { pieza: p.nombre, cm: { x: p.x, y: p.y, ancho: p.w, alto: p.h } },
-    });
+  if (m.modo === "piezas") {
+    els.push(...rectangulosDePiezas(m));
+  } else {
+    for (const p of piezas(m)) {
+      seed++;
+      els.push({
+        ...base("rectangle", `pieza-${els.length + 1}`, seed, X + p.x * S, Y + p.y * S, p.w * S, p.h * S),
+        backgroundColor: MADERA, customData: { pieza: p.nombre, cm: { x: p.x, y: p.y, ancho: p.w, alto: p.h } },
+      });
+    }
   }
   const W = m.ancho * S, H = m.alto * S;
   els.push(flecha("cota-ancho", ++seed, X, Y + H + 30, X + W, Y + H + 30));
@@ -99,7 +142,9 @@ export function elementosExcalidraw(m) {
   els.push(texto("cota-alto-txt", ++seed, X - 75, Y + H / 2 - 12, `${m.alto} cm`, 20, "left"));
   els[els.length - 1].angle = -Math.PI / 2;
   els.push(texto("titulo", ++seed, X, Y - 70, m.nombre, 28));
-  const nota = [`fondo ${m.fondo} cm`, `tablero ${m.grosor} cm`, m.material].filter(Boolean).join(" · ");
+  const nota = (m.modo === "piezas"
+    ? [`fondo ${m.fondo} cm`, `${m.cajas.length} piezas`, m.material]
+    : [`fondo ${m.fondo} cm`, `tablero ${m.grosor} cm`, m.material]).filter(Boolean).join(" · ");
   els.push(texto("nota", ++seed, X, Y - 36, nota, 16));
   return els;
 }

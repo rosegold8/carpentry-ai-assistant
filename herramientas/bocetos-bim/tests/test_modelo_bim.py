@@ -82,3 +82,42 @@ def test_boceto_y_modelo_usan_las_mismas_piezas():
     assert len(del_boceto) == len(del_modelo)
     for a, b in zip(del_boceto, del_modelo):
         assert a == pytest.approx(b)
+
+
+COCINA = AQUI / "ejemplos" / "cocina-corredizas.piezas.json"
+
+
+@pytest.fixture(scope="module")
+def cocina(tmp_path_factory):
+    return modelo_bim.generar(COCINA, tmp_path_factory.mktemp("cocina"))
+
+
+def test_piezas_cityjson_un_mueble_por_grupo(cocina):
+    datos = json.loads(COCINA.read_text(encoding="utf-8"))
+    cj = json.loads(cocina["cityjson"].read_text(encoding="utf-8"))
+    muebles = [o for o in cj["CityObjects"].values() if o["type"] == "BuildingFurniture"]
+    assert len(muebles) == len({p["grupo"] for p in datos["piezas"]})
+    assert {m["name"] for m in cj["appearance"]["materials"]} == {p["material"] for p in datos["piezas"]}
+    esc = cj["transform"]["scale"][0]
+    assert [max(v[i] for v in cj["vertices"]) * esc for i in range(3)] == pytest.approx([3.46, 0.636, 2.22], abs=0.002)
+
+
+@pytest.mark.skipif(not shutil.which("cjval"), reason="cjval no instalado")
+def test_piezas_cityjson_valido(cocina):
+    r = subprocess.run(["cjval", "-r", str(cocina["cityjson"])], capture_output=True, text=True, check=True)
+    assert json.loads(r.stdout)["valid"]
+
+
+def test_piezas_ifc_geometria_y_materiales(cocina):
+    f = ifcopenshell.open(str(cocina["ifc"]))
+    muebles = f.by_type("IfcFurniture")
+    assert len(muebles) == 7
+    assert {m.Name for m in f.by_type("IfcMaterial")} == {"Base_y_piso", "Estructura", "Frentes_claros", "Acento_madera"}
+    s = ifcopenshell.geom.settings()
+    s.set("use-world-coords", True)
+    xs, zs = [], []
+    for m in muebles:
+        v = ifcopenshell.geom.create_shape(s, m).geometry.verts
+        xs += v[0::3]
+        zs += v[2::3]
+    assert (max(xs) - min(xs), max(zs) - min(zs)) == pytest.approx((3.46, 2.22), abs=0.002)
