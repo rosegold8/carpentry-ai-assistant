@@ -7,6 +7,7 @@
     <p class="sub">{{ total }} registro(s)</p>
   </div>
   <div class="acciones">
+    <a class="boton" href="/admin/{{ rec.nombre }}/exportar{{ ('?' ~ request.url.query) if request.url.query }}" download title="Descarga la lista con la búsqueda y los filtros actuales">Descargar Excel</a>
     <a class="boton primario" href="/admin/{{ rec.nombre }}/nuevo">Nuevo {{ rec.singular }}</a>
   </div>
 </header>

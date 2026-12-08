@@ -9,6 +9,7 @@
   <div class="acciones">
     <a class="boton primario" href="/admin/presupuestos/nuevo">Nuevo presupuesto</a>
     <a class="boton" href="/admin/clientes/nuevo">Nuevo cliente</a>
+    {% if usuario.rol == 'admin' %}<a class="boton" href="/admin/exportar/excel" download>Descargar todo en Excel</a>{% endif %}
   </div>
 </header>
 
