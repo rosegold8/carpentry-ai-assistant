@@ -13,6 +13,24 @@
   </div>
 </header>
 
+{% if usuario.rol == 'admin' %}
+<section class="tarjeta cotizador" aria-labelledby="titulo-cotizador">
+  <h2 id="titulo-cotizador">Chat cotizador</h2>
+  <p class="nota">Solo administradores. Precios orientativos {% if cotizador_activo %}con las plantillas y precios de la base del cotizador{% else %}con el catálogo (la base del cotizador no está configurada){% endif %}. El precio final lo pones tú en el presupuesto.</p>
+  <div class="chat-log" data-chat-log aria-live="polite"></div>
+  <form class="chat-form" method="post" action="/admin/cotizador" data-cotizador>
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label class="sr" for="mensaje-cotizador">Describe el mueble</label>
+    <textarea id="mensaje-cotizador" name="mensaje" rows="2" minlength="3" maxlength="1000" required
+              placeholder="Ej.: armario de 2 puertas en melamina, 120 cm de ancho, 220 de alto y 60 de fondo"></textarea>
+    <div class="acciones">
+      <button class="boton primario" type="submit">Calcular</button>
+      <button class="boton" type="button" data-chat-reiniciar>Nueva conversación</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+
 <section class="kpis">
   <a class="tarjeta kpi {{ 'alerta' if datos.borradores }}" href="/admin/presupuestos?estado=borrador">
     <span class="etiqueta">Solicitudes por revisar</span>

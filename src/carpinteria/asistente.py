@@ -2,7 +2,7 @@
 
 El chat público (`preguntar`) NO da precios: solo ve el catálogo sin cifras y su única
 herramienta es la base de conocimiento (que oculta los importes de los documentos). Así el precio que da la web nunca choca con el presupuesto que
-envía el taller. `cotizar` se conserva para uso interno (sugerir un precio al taller).
+envía el taller. `cotizar` es de uso interno: el chat cotizador del inicio de /admin, solo para el rol admin.
 """
 
 import json
@@ -86,15 +86,39 @@ def construir_instrucciones() -> str:
         "Cuándo usar cada herramienta:\n"
         "- calcular_precio: SIEMPRE que haya que dar un precio o una cotización; nunca inventes cifras. "
         "Si al cliente le faltan medidas, propón medidas estándar y acláralo en la respuesta.\n"
+        "- estimar_mueble: para armarios, estanterías, mesas, puertas, cocinas o cajoneras con medidas "
+        "(en cm). Usa las plantillas y precios del cotizador del taller. Da el RANGO (mínimo-máximo), nombra "
+        "el mueble de referencia y recuerda que es un estimado sin IVA. Si devuelve a_medida=true, explica que "
+        "requiere visita. Si funciona, no la combines con calcular_precio para el mismo mueble. Si falla o no "
+        "cubre el producto, usa calcular_precio con el catálogo.\n"
+        "- estimar_materiales: cuando pregunten por materiales: resume tableros enteros, litros de barniz o "
+        "pintura y coste aproximado.\n"
         "- consultar_stock: para saber si hay un material disponible.\n"
         "- search_knowledge_base: para preguntas sobre tipos de madera, acabados y barnices, plazos y "
         "proceso de pedido, garantía y devoluciones, formas de pago, cuidado de los muebles y dudas "
         "frecuentes, cuando el catálogo no baste. No la uses para saludos ni para calcular precios.\n\n"
         f"{REGLAS_BASE_CONOCIMIENTO}\n"
-        "- Los precios salen SOLO de calcular_precio: aunque un documento mencione un importe, "
-        "no lo uses para cotizar.\n\n"
+        "- Los precios salen SOLO de calcular_precio, estimar_mueble o estimar_materiales: aunque un "
+        "documento mencione un importe, no lo uses para cotizar. Usa la moneda que indica el campo 'moneda' "
+        "del resultado, sin convertirla ni mezclarla con otra. Nunca reveles proveedores.\n\n"
         f"<catalogo>\n{catalogo_como_texto()}\n</catalogo>"
     )
+
+
+MAX_TURNOS_PREVIOS = 10  # turnos de la conversación que se reenvían al modelo
+MAX_TEXTO_PREVIO = 4000
+
+
+def _mensajes_previos(historial: list[dict] | None) -> list[dict]:
+    """Convierte el historial del chat en mensajes para el modelo (solo texto, sin roles de sistema)."""
+    roles = {"usuario": "user", "asistente": "assistant"}
+    mensajes = []
+    for turno in (historial or [])[-MAX_TURNOS_PREVIOS:]:
+        rol = roles.get(str(turno.get("rol", ""))) if isinstance(turno, dict) else None
+        texto = str(turno.get("texto", "")).strip()[:MAX_TEXTO_PREVIO] if rol else ""
+        if texto:
+            mensajes.append({"role": rol, "content": texto})
+    return mensajes
 
 
 class AsistenteCarpinteria:
@@ -115,14 +139,17 @@ class AsistenteCarpinteria:
         texto, _ = self._conversar(pregunta, self.instrucciones_chat, HERRAMIENTAS_CHAT)
         return quitar_precios(texto)
 
-    def cotizar(self, peticion: str) -> dict:
+    def cotizar(self, peticion: str, historial: list[dict] | None = None) -> dict:
         """Genera una cotización a partir de un texto libre, p. ej. 'quiero una mesa de roble de 2 m'.
 
+        Uso interno (chat cotizador de /admin, solo rol admin). `historial` son los turnos
+        anteriores de esa conversación: [{"rol": "usuario"|"asistente", "texto": "..."}].
         Devuelve el texto del modelo y, además, los cálculos exactos de las
         herramientas para que otro sistema (una web, un PDF) pueda usarlos.
         """
         texto = f"El cliente pide una cotización: {peticion}"
-        respuesta, resultados = self._conversar(texto, self.instrucciones, HERRAMIENTAS)
+        respuesta, resultados = self._conversar(texto, self.instrucciones, HERRAMIENTAS,
+                                                previos=_mensajes_previos(historial))
         cotizaciones = [r for r in resultados if "total" in r]
         return {
             "respuesta": respuesta,
@@ -130,7 +157,8 @@ class AsistenteCarpinteria:
             "total": round(sum(c["total"] for c in cotizaciones), 2),
         }
 
-    def _conversar(self, mensaje: str, instrucciones: str, herramientas: list[dict]) -> tuple[str, list[dict]]:
+    def _conversar(self, mensaje: str, instrucciones: str, herramientas: list[dict],
+                   previos: list[dict] | None = None) -> tuple[str, list[dict]]:
         """Ciclo de tool use (function calling).
 
         1. Enviamos el mensaje y la lista de herramientas.
@@ -141,6 +169,7 @@ class AsistenteCarpinteria:
         permitidas = {h["function"]["name"] for h in herramientas}
         mensajes = [
             {"role": "system", "content": instrucciones},
+            *(previos or []),
             {"role": "user", "content": mensaje},
         ]
         resultados: list[dict] = []

@@ -7,6 +7,8 @@ nos pasa los argumentos. Así los cálculos de precios son exactos y no
 dependen de que el modelo "adivine" números.
 """
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from .catalogo import cargar_catalogo
 
 
@@ -84,6 +86,34 @@ def search_knowledge_base(query: str, k: int | None = None) -> dict:
     return busqueda.consultar(query, k)
 
 
+def _con_cotizador(funcion, **argumentos) -> dict:
+    """Ejecuta una estimación del cotizador (BD aparte, solo lectura). Import perezoso."""
+    from .cotizador import db as db_cotizador
+    from .cotizador import estimador
+
+    if not db_cotizador.configurado():
+        raise ErrorHerramienta("El cotizador no está disponible; usa calcular_precio con el catálogo.")
+    try:
+        with db_cotizador.motor().connect() as conn:
+            return getattr(estimador, funcion)(conn, **argumentos)
+    except estimador.SinPlantilla as error:
+        return {"a_medida": True, "mensaje": str(error)}
+
+
+def estimar_mueble(tipo: str, ancho_cm: float, alto_cm: float, fondo_cm: float | None = None,
+                   madera: str | None = None, cantidad: int = 1) -> dict:
+    """Presupuesto estimado (rango) de un mueble según las plantillas y precios del taller."""
+    return _con_cotizador("estimar_mueble", tipo=tipo, ancho_cm=ancho_cm, alto_cm=alto_cm,
+                          fondo_cm=fondo_cm, madera=madera, cantidad=cantidad)
+
+
+def estimar_materiales(tipo: str, ancho_cm: float, alto_cm: float, fondo_cm: float | None = None,
+                       madera: str | None = None, acabado: str | None = None, manos: int = 2) -> dict:
+    """Cantidad aproximada de madera (tableros), pintura/barniz y demás materiales de un mueble."""
+    return _con_cotizador("estimar_materiales", tipo=tipo, ancho_cm=ancho_cm, alto_cm=alto_cm,
+                          fondo_cm=fondo_cm, madera=madera, acabado=acabado, manos=manos)
+
+
 # Esquemas de las herramientas. Más abajo se envuelven en el formato `tools`
 # de la API de OpenAI, que entienden Groq, Gemini, OpenRouter, Ollama, etc.
 _ESQUEMAS = [
@@ -133,6 +163,46 @@ _ESQUEMAS = [
             "required": ["query"],
         },
     },
+    {
+        "name": "estimar_mueble",
+        "description": (
+            "Presupuesto ESTIMADO (rango mínimo-máximo) de un mueble a partir de sus medidas, usando las plantillas "
+            "y precios reales del taller. Úsala cuando el cliente describa un armario, estantería, mesa, puerta, "
+            "cocina o cajonera con medidas. Si devuelve a_medida=true, dile que requiere visita y no inventes precio."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "tipo": {"type": "string", "description": "armario, mesa, estanteria, cocina, puerta o cajonera."},
+                "ancho_cm": {"type": "number", "description": "Ancho en centímetros."},
+                "alto_cm": {"type": "number", "description": "Alto en centímetros."},
+                "fondo_cm": {"type": "number", "description": "Fondo/profundidad en cm (opcional)."},
+                "madera": {"type": "string", "description": "Material pedido, p. ej. pino, mdf, melamina (opcional)."},
+                "cantidad": {"type": "integer", "description": "Número de piezas iguales. Por defecto 1."},
+            },
+            "required": ["tipo", "ancho_cm", "alto_cm"],
+        },
+    },
+    {
+        "name": "estimar_materiales",
+        "description": (
+            "Estima cuánta madera (tableros enteros), pintura o barniz y otros materiales hacen falta para un "
+            "mueble. Úsala con clientes que dan detalles (tipo de madera, medidas) o preguntan por materiales."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "tipo": {"type": "string", "description": "armario, mesa, estanteria, cocina, puerta o cajonera."},
+                "ancho_cm": {"type": "number", "description": "Ancho en centímetros."},
+                "alto_cm": {"type": "number", "description": "Alto en centímetros."},
+                "fondo_cm": {"type": "number", "description": "Fondo en cm (opcional)."},
+                "madera": {"type": "string", "description": "Material pedido, p. ej. pino, mdf (opcional)."},
+                "acabado": {"type": "string", "description": "barniz o pintura, si lo quiere (opcional)."},
+                "manos": {"type": "integer", "description": "Manos de acabado. Por defecto 2."},
+            },
+            "required": ["tipo", "ancho_cm", "alto_cm"],
+        },
+    },
 ]
 
 HERRAMIENTAS = [{"type": "function", "function": esquema} for esquema in _ESQUEMAS]
@@ -142,6 +212,8 @@ _FUNCIONES = {
     "calcular_precio": calcular_precio,
     "consultar_stock": consultar_stock,
     "search_knowledge_base": search_knowledge_base,
+    "estimar_mueble": estimar_mueble,
+    "estimar_materiales": estimar_materiales,
 }
 
 
@@ -158,3 +230,5 @@ def ejecutar_herramienta(nombre: str, argumentos: dict) -> dict:
         return funcion(**argumentos)
     except (ErrorHerramienta, TypeError) as error:
         return {"error": str(error)}
+    except SQLAlchemyError:
+        return {"error": "El cotizador no está disponible ahora mismo; usa calcular_precio con el catálogo."}
