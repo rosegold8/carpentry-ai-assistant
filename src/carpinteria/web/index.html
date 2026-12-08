@@ -198,6 +198,24 @@
   .project p { margin-top: 10px; font-size: .92rem; color: var(--bone-2); max-width: 44ch; }
   .project-meta { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
 
+  /* --- Legibilidad del asistente: texto más grande, paneles oscuros difuminados y lateral izquierdo más claro --- */
+  #asistente { background: linear-gradient(90deg, rgba(236, 234, 228, .025) 0%, rgba(236, 234, 228, 0) 42%, rgba(30, 20, 12, 0) 58%, rgba(30, 20, 12, .22) 100%), var(--wood) 0 300px / 600px 600px, var(--ink-2); }
+  .halo { position: relative; isolation: isolate; }
+  .halo::before { content: ""; position: absolute; inset: -30px -40px; background: rgba(46, 31, 19, .55); filter: blur(30px); border-radius: 28px; z-index: -1; pointer-events: none; }
+  #asistente .side-label .label { font-size: .84rem; }
+  #asistente .side-label small { font-size: 1rem; line-height: 1.5; color: var(--bone); max-width: 24ch; }
+  #asistente .tab { font-size: .86rem; color: var(--bone-2); }
+  #asistente .tab[aria-selected="true"] { color: var(--bone); }
+  #asistente .intro-p { font-size: 1.15rem; line-height: 1.6; color: var(--bone); }
+  #asistente .chip { font-size: 1rem; font-weight: 400; color: var(--bone); background: rgba(16, 10, 6, .55); border-color: rgba(236, 234, 228, .3); }
+  #asistente .composer textarea::placeholder, #asistente .composer input::placeholder { color: var(--bone-2); opacity: .75; }
+  #asistente .composer textarea, #asistente .composer input { font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
+  #asistente .empty { font-size: 1.05rem; line-height: 1.6; color: var(--bone-2); }
+  @media (max-width: 640px) {
+    .halo::before { inset: -14px -12px; filter: blur(14px); border-radius: 18px; }
+    #asistente .intro-p { font-size: 1.05rem; }
+  }
+
   /* --- Portafolio (flipbook) --- */
   .book-shell { margin-top: 56px; }
   .book-stage { position: relative; width: min(100%, calc((100svh - 200px) * 2.83)); margin: 0 auto; outline: none; }
@@ -219,6 +237,8 @@
 
   /* --- El taller --- */
   .figure { position: relative; height: clamp(260px, 42vw, 560px); margin-top: 56px; overflow: hidden; }
+  .map-wrap { height: clamp(300px, 42vw, 520px); margin-top: 56px; border: 1px solid var(--line); }
+  .map { display: block; width: 100%; height: 100%; border: 0; filter: grayscale(.35) brightness(.85) contrast(1.05); }
   .figure-img { position: absolute; left: 0; right: 0; top: -15%; bottom: -15%; background: var(--ink-3) url("/static/portada-cocina-2.jpg") 50% 50% / cover no-repeat; transform: translate3d(0, calc((var(--q, .5) - .5) * 30%), 0); will-change: transform; }
   .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 56px; border-top: 1px solid var(--bone); }
   .info-cell { padding: 26px 24px 30px 0; }
@@ -290,6 +310,46 @@
     * { transition-duration: .01ms !important; transition-delay: 0s !important; }
     .cursor, .sample { display: none; }
   }
+
+  /* --- Legibilidad en toda la página: textos más grandes y claros, cada bloque sobre un panel oscuro difuminado --- */
+  section.block .side-label { isolation: isolate; }
+  section.block h2.title, section.block .intro-p, section.block .wood-desc,
+  section.block .project p, section.block .info-cell, section.block .policies li, section.block .quote-text, section.block .empty {
+    position: relative; isolation: isolate;
+  }
+  section.block .side-label::before, section.block h2.title::before, section.block .intro-p::before, section.block .wood-desc::before,
+  section.block .project p::before, section.block .info-cell::before, section.block .quote-text::before, section.block .empty::before {
+    content: ""; position: absolute; inset: -26px -34px; background: rgba(46, 31, 19, .55); filter: blur(30px); border-radius: 26px; z-index: -1; pointer-events: none;
+  }
+  section.block .side-label::before { inset: -22px -26px; }
+  section.block .info-cell::before { inset: -14px -18px; border-radius: 18px; filter: blur(16px); }
+  section.block .project p::before { inset: -12px -16px; filter: blur(14px); border-radius: 18px; }
+  section.block .side-label small { font-size: 1rem; line-height: 1.5; color: var(--bone); max-width: 24ch; }
+  section.block .side-label .label { font-size: .84rem; }
+  section.block .intro-p, section.block .wood-desc, section.block .project p, section.block .info-cell p { color: var(--bone); }
+  section.block .intro-p { font-size: 1.12rem; line-height: 1.6; }
+  section.block .wood-desc { font-size: 1rem; line-height: 1.55; }
+  section.block .project p { font-size: 1rem; line-height: 1.55; }
+  section.block .project-meta, section.block .viewer-hint, section.block .wood-n, section.block .wood-price small, section.block .wood-stock small,
+  section.block .info-cell .label, section.block .policies li::before { color: var(--bone-2); }
+  section.block .project-meta { font-size: .76rem; }
+  section.block .viewer-hint { font-size: .72rem; }
+  section.block .policies li { color: var(--bone); font-size: 1.02rem; line-height: 1.5; }
+  section.block .policies li { background: rgba(46, 31, 19, .55); border-top: 0; margin-bottom: 10px; padding: 14px 16px; border-radius: 14px; box-shadow: 0 0 24px 10px rgba(46, 31, 19, .5); }
+  section.block .quote-text, section.block .empty { font-size: 1.1rem; line-height: 1.6; color: var(--bone); }
+  .block.alt { background: linear-gradient(90deg, rgba(236, 234, 228, .025) 0%, rgba(236, 234, 228, 0) 42%, rgba(30, 20, 12, 0) 58%, rgba(30, 20, 12, .22) 100%), var(--wood) 0 300px / 600px 600px, var(--ink-2); }
+  @media (max-width: 1000px) {
+    section.block .side-label { position: static; }
+  }
+  @media (max-width: 640px) {
+    section.block .side-label::before, section.block h2.title::before, section.block .intro-p::before, section.block .wood-desc::before,
+    section.block .quote-text::before, section.block .empty::before { inset: -12px -12px; filter: blur(12px); border-radius: 16px; }
+    section.block .project p::before, section.block .info-cell::before { inset: -8px -8px; filter: blur(10px); border-radius: 12px; }
+  }
+/* --- Títulos: borde oscuro más marcado para que resalten --- */  section.block h2.title::before { background: rgba(46, 31, 19, .72); filter: blur(18px); inset: -18px -26px; }  @media (max-width: 640px) {    section.block h2.title::before { inset: -10px -10px; filter: blur(10px); }  }
+  /* --- Transición suave entre la portada y el asistente (sin línea dura) --- */
+  #asistente { border-top: 0; }
+  #asistente::before { content: ""; position: absolute; left: 0; right: 0; top: -220px; height: 220px; background: linear-gradient(180deg, rgba(35, 24, 16, 0) 0%, rgba(35, 24, 16, .55) 60%, rgba(35, 24, 16, .9) 100%); pointer-events: none; z-index: 1; }
 </style>
 </head>
 <body>
@@ -345,9 +405,9 @@
   <!-- ===== Asistente ===== -->
   <section class="block" id="asistente">
     <div class="wrap block-grid">
-      <div class="side-label rv"><span class="label">(01) Asistente</span><small>Cotiza o pregunta, la IA hace el cálculo.</small></div>
+      <div class="side-label rv halo"><span class="label">(01) Asistente</span><small>Cotiza o pregunta, la IA hace el cálculo.</small></div>
       <div>
-        <h2 class="title rv" data-split>Describe tu mueble, <em>nosotros lo calculamos.</em></h2>
+        <h2 class="title rv halo" data-split>Describe tu mueble, <em>nosotros lo calculamos.</em></h2>
 
         <div class="tabs rv" role="tablist">
           <button class="tab" role="tab" aria-selected="true" data-panel="panel-cotizar"><i>1.</i>Cotizar mueble</button>
@@ -355,20 +415,20 @@
         </div>
 
         <div id="panel-cotizar" class="panel active" role="tabpanel">
-          <p class="intro-p">Describe el mueble con tus palabras: tipo, madera, medidas y cantidad.</p>
+          <p class="intro-p halo">Describe el mueble con tus palabras: tipo, madera, medidas y cantidad.</p>
           <div class="chips" data-target="peticion">
             <button class="chip">Una mesa de roble de 2 m por 1 m</button>
             <button class="chip">Librero de cedro de 1.8 m de alto por 0.9 m de ancho</button>
             <button class="chip">4 sillas de pino y una mesa de pino de 1.5 x 0.9 m</button>
             <button class="chip">Un closet de nogal de 2.4 x 2 m</button>
           </div>
-          <form class="composer" id="form-cotizar">
+          <form class="composer halo" id="form-cotizar">
             <label class="sr" for="peticion">Describe tu mueble</label>
             <textarea id="peticion" rows="2" minlength="3" maxlength="1000" required placeholder="Ej.: quiero una cama de cedro de 2 x 1.6 m"></textarea>
             <button class="btn" type="submit" data-magnetic><span>Cotizar</span><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
           </form>
           <div class="quote-result" id="resultado-cotizacion" aria-live="polite">
-            <div class="empty">Tu cotización aparecerá aquí, con el desglose de madera, mano de obra y días de entrega.</div>
+            <div class="empty halo">Tu cotización aparecerá aquí, con el desglose de madera, mano de obra y días de entrega.</div>
           </div>
         </div>
 
@@ -382,7 +442,7 @@
             <button class="chip">¿Cuánto anticipo piden?</button>
             <button class="chip">¿Tienen garantía?</button>
           </div>
-          <form class="composer" id="form-chat">
+          <form class="composer halo" id="form-chat">
             <label class="sr" for="pregunta">Tu pregunta</label>
             <input id="pregunta" minlength="3" maxlength="1000" required autocomplete="off" placeholder="Escribe tu pregunta…">
             <button class="btn" type="submit" data-magnetic><span>Enviar</span><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
@@ -493,7 +553,7 @@
       <div class="side-label rv"><span class="label">(05) El taller</span><small>Visítanos o escríbenos.</small></div>
       <div>
         <h2 class="title rv" data-split>Un taller, <em>manos reales.</em></h2>
-        <div class="figure rv" aria-hidden="true"><div class="figure-img" data-par></div></div>
+        <div class="figure map-wrap rv"><iframe class="map" title="Ubicación de DecoJerry en Los Teques" src="https://www.google.com/maps?q=Av.%20Bol%C3%ADvar%201201%2C%20Los%20Teques%2C%20estado%20Miranda%2C%20Venezuela&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
         <div class="info-grid rv" id="info-negocio"></div>
         <ul class="policies rv" id="politicas"></ul>
       </div>

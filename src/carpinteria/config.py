@@ -42,3 +42,19 @@ DRIVE_ROOT_FOLDER_ID = os.getenv("DRIVE_ROOT_FOLDER_ID", "")
 GOOGLE_TOKEN_FILE = os.getenv("GOOGLE_TOKEN_FILE", "secrets/google_token.json")
 DRIVE_MAX_MB = int(os.getenv("DRIVE_MAX_MB", "20"))
 DRIVE_BACKUP_DIAS = int(os.getenv("DRIVE_BACKUP_DIAS", "30"))  # copias de la BD que se guardan en Drive
+
+# --- Cotizador (BD aparte `cotizador_carpinteria`, SOLO LECTURA) ---
+# El chatbot estima muebles y materiales con sus plantillas y precios.
+# Si COTIZADOR_DB_PASSWORD está vacío, el chatbot sigue usando solo el catálogo.
+COTIZADOR_DB_URL = os.getenv("COTIZADOR_DB_URL", "")
+COTIZADOR_DB_HOST = os.getenv("COTIZADOR_DB_HOST", DB_HOST)
+COTIZADOR_DB_PORT = int(os.getenv("COTIZADOR_DB_PORT", str(DB_PORT)))
+COTIZADOR_DB_NAME = os.getenv("COTIZADOR_DB_NAME", "cotizador_carpinteria")
+COTIZADOR_DB_USER = os.getenv("COTIZADOR_DB_USER", "carp_cotizador_ro")
+COTIZADOR_DB_PASSWORD = os.getenv("COTIZADOR_DB_PASSWORD", "")
+COTIZADOR_MONEDA = os.getenv("COTIZADOR_MONEDA", "USD")
+COTIZADOR_MARGEN_MATERIAL = float(os.getenv("COTIZADOR_MARGEN_MATERIAL", "25"))  # % sobre el coste
+COTIZADOR_MARGEN_MANO_OBRA = float(os.getenv("COTIZADOR_MARGEN_MANO_OBRA", "30"))  # %
+ESTIMADO_RANGO_PCT = float(os.getenv("ESTIMADO_RANGO_PCT", "15"))  # el estimado se da como ±%
+ESTIMADO_UMBRAL_DISTANCIA = float(os.getenv("ESTIMADO_UMBRAL_DISTANCIA", "0.4"))  # >40 % de diferencia = a medida
+RENDIMIENTO_ACABADO_M2_L = float(os.getenv("RENDIMIENTO_ACABADO_M2_L", "10"))  # m2 por litro y mano
