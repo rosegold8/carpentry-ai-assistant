@@ -58,3 +58,19 @@ RAG_PESO_LEXICO = float(os.getenv("RAG_PESO_LEXICO", "0.2"))
 RAG_CHUNK_TOKENS = int(os.getenv("RAG_CHUNK_TOKENS", "120"))
 RAG_CHUNK_SOLAPE = int(os.getenv("RAG_CHUNK_SOLAPE", "20"))  # tokens que se repiten entre fragmentos seguidos
 RAG_MAX_MB = int(os.getenv("RAG_MAX_MB", "5"))  # tamaño máximo de un documento subido desde /admin
+
+# --- Cotizador (BD aparte `cotizador_carpinteria`, SOLO LECTURA) ---
+# El chatbot estima muebles y materiales con sus plantillas y precios.
+# Si COTIZADOR_DB_PASSWORD está vacío, el chatbot sigue usando solo el catálogo.
+COTIZADOR_DB_URL = os.getenv("COTIZADOR_DB_URL") or ""
+COTIZADOR_DB_HOST = os.getenv("COTIZADOR_DB_HOST") or DB_HOST
+COTIZADOR_DB_PORT = int(os.getenv("COTIZADOR_DB_PORT") or str(DB_PORT))
+COTIZADOR_DB_NAME = os.getenv("COTIZADOR_DB_NAME") or "cotizador_carpinteria"
+COTIZADOR_DB_USER = os.getenv("COTIZADOR_DB_USER") or "carp_cotizador_ro"
+COTIZADOR_DB_PASSWORD = os.getenv("COTIZADOR_DB_PASSWORD") or ""
+COTIZADOR_MONEDA = os.getenv("COTIZADOR_MONEDA") or "USD"
+COTIZADOR_MARGEN_MATERIAL = float((os.getenv("COTIZADOR_MARGEN_MATERIAL") or "25"))  # % sobre el coste
+COTIZADOR_MARGEN_MANO_OBRA = float((os.getenv("COTIZADOR_MARGEN_MANO_OBRA") or "30"))  # %
+ESTIMADO_RANGO_PCT = float((os.getenv("ESTIMADO_RANGO_PCT") or "15"))  # el estimado se da como ±%
+ESTIMADO_UMBRAL_DISTANCIA = float((os.getenv("ESTIMADO_UMBRAL_DISTANCIA") or "0.4"))  # >40 % de diferencia = a medida
+RENDIMIENTO_ACABADO_M2_L = float((os.getenv("RENDIMIENTO_ACABADO_M2_L") or "10"))  # m2 por litro y mano
