@@ -4,6 +4,8 @@ import html
 from urllib.parse import parse_qs, urlparse
 import re
 
+from datetime import date, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -15,7 +17,7 @@ from carpinteria.api import app
 publico = TestClient(app)
 
 SOLICITUD = {"nombre": "María Pérez", "telefono": "0414-123.45.67", "mueble": "Un closet de dos puertas",
-             "medidas": "2,40 x 2 m", "material": "Cedro", "zona": "Chacao", "email": ""}
+             "medidas": "2,40 x 2 m", "material": "Cedro", "zona": "Caracas", "zona_detalle": "Chacao", "email": ""}
 
 
 @pytest.fixture(autouse=True)
@@ -41,6 +43,28 @@ def test_crea_cliente_y_presupuesto_en_borrador_sin_precio(db):
     assert c.email is None
 
 
+def test_campos_ampliados_llegan_al_borrador(db):
+    manana = date.today() + timedelta(days=30)
+    r = publico.post("/solicitudes", json={**SOLICITUD, "medidas": "", "tipo_mueble": "Clóset",
+                                           "ancho_cm": 240, "alto_cm": "200", "fondo_cm": 60.5,
+                                           "zona": "Caracas", "zona_detalle": "Chacao",
+                                           "fecha_deseada": manana.isoformat()})
+    assert r.status_code == 201, r.text
+    assert "lunes a sábado" in r.json()["mensaje"] and "decojerry21@gmail.com" in r.json()["mensaje"]
+    p = db.scalars(select(m.Presupuesto)).one()
+    assert "Tipo: Clóset" in p.solicitud
+    assert "Medidas: 240 cm ancho × 200 cm alto × 60,5 cm fondo" in p.solicitud
+    assert "Zona: Caracas · Chacao" in p.solicitud
+    assert f"Lo necesita para: {manana:%d/%m/%Y}" in p.solicitud
+    assert db.get(m.Cliente, p.cliente_id).ciudad == "Caracas · Chacao"
+
+
+def test_campos_opcionales_vacios_desde_el_formulario(db):
+    r = publico.post("/solicitudes", json={**SOLICITUD, "tipo_mueble": "", "ancho_cm": "", "alto_cm": "",
+                                           "fondo_cm": "", "zona": "", "zona_detalle": "", "fecha_deseada": ""})
+    assert r.status_code == 201, r.text
+
+
 def test_reutiliza_el_cliente_con_el_mismo_telefono(db):
     publico.post("/solicitudes", json=SOLICITUD)
     publico.post("/solicitudes", json={**SOLICITUD, "telefono": "+58 414 1234567", "email": "maria@example.com",
@@ -51,7 +75,9 @@ def test_reutiliza_el_cliente_con_el_mismo_telefono(db):
 
 
 @pytest.mark.parametrize("cambio", [{"telefono": "123"}, {"mueble": ""}, {"nombre": ""},
-                                    {"email": "no-es-email"}])
+                                    {"email": "no-es-email"}, {"tipo_mueble": "Nave espacial"},
+                                    {"zona": "Marte"}, {"ancho_cm": -5}, {"alto_cm": 5000},
+                                    {"fecha_deseada": (date.today() - timedelta(days=1)).isoformat()}])
 def test_datos_no_validos(db, cambio):
     assert publico.post("/solicitudes", json={**SOLICITUD, **cambio}).status_code == 422
     assert db.scalars(select(m.Presupuesto)).all() == []
