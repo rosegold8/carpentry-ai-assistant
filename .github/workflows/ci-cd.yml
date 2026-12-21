@@ -67,8 +67,24 @@ jobs:
     environment: production
     concurrency: produccion          # nunca dos despliegues a la vez
     steps:
+      # Mientras no haya VPS (faltan los secretos VPS_*), el despliegue se salta en vez de fallar,
+      # para que main siga en verde con las pruebas y la imagen publicada en GHCR.
+      - name: Comprobar si el VPS está configurado
+        id: vps
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -n "$VPS_HOST" ] && [ -n "$VPS_SSH_KEY" ]; then
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Despliegue omitido::Aún no hay VPS: añade los secretos VPS_HOST, VPS_SSH_KEY y VPS_SSH_FINGERPRINT en el entorno production."
+          fi
       - uses: actions/checkout@v4
+        if: steps.vps.outputs.listo == 'true'
       - name: Copiar compose, Caddyfile y script de copias
+        if: steps.vps.outputs.listo == 'true'
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -79,6 +95,7 @@ jobs:
           target: /opt/carpinteria
           strip_components: 1
       - name: Migrar y desplegar sin cortes
+        if: steps.vps.outputs.listo == 'true'
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.VPS_HOST }}
