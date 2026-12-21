@@ -5,13 +5,14 @@ from decimal import Decimal
 from math import ceil
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import select
 
 from ...db import get_db
 from .. import repositorio as repo
 from ..envio import datos_whatsapp
-from ..modelos import TIPOS_DOCUMENTO
+from ..modelos import TIPOS_DOCUMENTO, Cliente, PresupuestoDetalle
+from ..pdf_presupuesto import generar_pdf
 from ..plantillas import render
 from ..recursos import Recurso
 from ..seguridad import cualquiera, leer_form, solo_admin
@@ -152,6 +153,22 @@ def actualizar(request: Request, recurso: str, registro_id: int, sesion=Depends(
     except repo.ErrorGuardado as error:
         return _form(request, sesion, db, rec, dict(form), registro=registro, error=str(error), volver=volver)
     return RedirectResponse(_con_msg(volver or f"/admin/{rec.nombre}/{registro.id}", "guardado"), 303)
+
+
+@router.get("/presupuestos/{registro_id}/pdf")
+def presupuesto_pdf(registro_id: int, descargar: bool = False, sesion=Depends(cualquiera),
+                    db=Depends(get_db)):
+    """PDF del presupuesto (plantilla formato C) para revisarlo o enviarlo al cliente."""
+    rec = repo.recurso_o_404("presupuestos")
+    registro = repo.obtener_o_404(db, rec, registro_id)
+    lineas = db.scalars(select(PresupuestoDetalle).where(PresupuestoDetalle.presupuesto_id == registro.id)
+                        .order_by(PresupuestoDetalle.id)).all()
+    contenido = generar_pdf(registro, db.get(Cliente, registro.cliente_id), lineas)
+    nombre = f"Cotizacion_DecoJerry_{registro.numero}.pdf"
+    modo = "attachment" if descargar else "inline"
+    return Response(contenido, media_type="application/pdf",
+                    headers={"Content-Disposition": f'{modo}; filename="{nombre}"',
+                             "Cache-Control": "no-store"})
 
 
 @router.post("/presupuestos/{registro_id}/enviado")

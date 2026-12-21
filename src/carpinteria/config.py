@@ -59,6 +59,10 @@ RAG_CHUNK_TOKENS = int(os.getenv("RAG_CHUNK_TOKENS", "120"))
 RAG_CHUNK_SOLAPE = int(os.getenv("RAG_CHUNK_SOLAPE", "20"))  # tokens que se repiten entre fragmentos seguidos
 RAG_MAX_MB = int(os.getenv("RAG_MAX_MB", "5"))  # tamaño máximo de un documento subido desde /admin
 
+# --- PDF del presupuesto ---
+# Anticipo que se muestra en el PDF (el resto, contra entrega). Lo habitual en el taller es 60/40.
+PRESUPUESTO_ANTICIPO_PCT = float((os.getenv("PRESUPUESTO_ANTICIPO_PCT") or "60"))
+
 # --- Cotizador (BD aparte `cotizador_carpinteria`, SOLO LECTURA) ---
 # El chatbot estima muebles y materiales con sus plantillas y precios.
 # Si COTIZADOR_DB_PASSWORD está vacío, el chatbot sigue usando solo el catálogo.

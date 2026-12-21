@@ -144,6 +144,8 @@ Panel de gestión del taller sobre **MariaDB 11.4** (base `Database_Carpentry`) 
 - **CRUD** de clientes, contactos, direcciones, productos, impuestos, presupuestos (con líneas y total automático),
   facturas, contratos, proveedores y compras, con búsqueda, filtros, orden y paginación.
 - **Archivos** (PDF, JPG, PNG, WEBP) que se suben a la carpeta de Drive que toca y se enlazan al registro.
+- **PDF del presupuesto** con la plantilla de DecoJerry (formato C): botones «Ver PDF» y «Descargar PDF» en la ficha.
+  El anticipo que muestra se ajusta con `PRESUPUESTO_ANTICIPO_PCT` (60 por defecto).
 - **Inicio** con indicadores: clientes, presupuestos abiertos, facturado en el año, pendiente de cobro y stock.
 
 El cotizador no usa la base de datos: si MariaDB falla, sigue calculando precios. Lo único que se pierde es la base de conocimiento, y el asistente lo dice en lugar de inventar.
@@ -300,7 +302,6 @@ En local usan SQLite en memoria; en GitHub Actions se ejecutan contra una MariaD
 ## 🔮 Próximas mejoras
 
 - Historial de conversación para preguntas de seguimiento.
-- Generar la cotización en PDF.
 - Interfaz web sencilla (Streamlit o HTML).
 
 ## 📄 Licencia
