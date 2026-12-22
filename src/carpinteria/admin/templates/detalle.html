@@ -8,6 +8,8 @@
   </div>
   <div class="acciones">
     {% if whatsapp %}
+      <a class="boton" href="/admin/presupuestos/{{ registro.id }}/pdf" target="_blank" rel="noopener">Ver PDF</a>
+      <a class="boton" href="/admin/presupuestos/{{ registro.id }}/pdf?descargar=1">Descargar PDF</a>
       {% if whatsapp.url %}
       <a class="boton whatsapp" href="{{ whatsapp.url }}" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
       {% else %}

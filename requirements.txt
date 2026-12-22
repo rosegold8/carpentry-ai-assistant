@@ -25,3 +25,4 @@ google-auth-oauthlib>=1.2
 numpy>=1.26
 fastembed>=0.4
 pypdf>=4.0
+reportlab>=4.0   # PDF del presupuesto

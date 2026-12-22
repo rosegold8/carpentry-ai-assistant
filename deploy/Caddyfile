@@ -1,5 +1,10 @@
-# Cambia el dominio por el tuyo (registro DNS A → IP del VPS). Caddy saca y renueva el certificado solo.
-carpinteria.tudominio.com {
+# El dominio sale de ADMIN_HOST en /opt/carpinteria/.env (registros DNS A de @ y www → IP del VPS).
+# Caddy saca y renueva el certificado solo.
+www.{$DOMINIO} {
+    redir https://{$DOMINIO}{uri} permanent
+}
+
+{$DOMINIO} {
     encode zstd gzip
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"

@@ -135,9 +135,14 @@
   .req-form .full { grid-column: 1 / -1; }
   .req-form label { display: flex; flex-direction: column; gap: 6px; font-size: .68rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
   .req-form label small { font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 300; }
-  .req-form input, .req-form textarea { font: 300 1.1rem/1.4 var(--font); letter-spacing: -.01em; text-transform: none; color: var(--bone); background: transparent; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; padding: 10px 0; resize: vertical; }
+  .req-form input, .req-form textarea, .req-form select { font: 300 1.1rem/1.4 var(--font); letter-spacing: -.01em; text-transform: none; color: var(--bone); background: transparent; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; padding: 10px 0; resize: vertical; }
   .req-form input::placeholder, .req-form textarea::placeholder { color: var(--mute); opacity: .6; }
-  .req-form input:focus, .req-form textarea:focus { outline: none; border-bottom-color: var(--accent); box-shadow: 0 1px 0 0 var(--accent); }
+  .req-form select { appearance: none; cursor: pointer; }
+  .req-form select option { color: #2e211a; background: #fbf8f3; }
+  .req-form .medidas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 32px; border: 0; padding: 0; margin: 0; }
+  .req-form .medidas legend { grid-column: 1 / -1; padding: 0; margin-bottom: 6px; font-size: .68rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .req-form .medidas legend small { font-size: .78rem; letter-spacing: 0; text-transform: none; font-weight: 300; }
+  .req-form input:focus, .req-form textarea:focus, .req-form select:focus { outline: none; border-bottom-color: var(--accent); box-shadow: 0 1px 0 0 var(--accent); }
   .req-form .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .req-form .enviar { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
   .req-form .enviar p { color: var(--mute); font-size: .86rem; max-width: 46ch; }
@@ -226,7 +231,7 @@
   #asistente .empty { font-size: 1.05rem; line-height: 1.6; color: var(--bone-2); }
   #asistente .req-form label { font-size: .74rem; color: var(--bone-2); }
   #asistente .req-form label small { font-size: .86rem; }
-  #asistente .req-form input, #asistente .req-form textarea { font-size: clamp(1.1rem, 1.8vw, 1.3rem); }
+  #asistente .req-form input, #asistente .req-form textarea, #asistente .req-form select { font-size: clamp(1.1rem, 1.8vw, 1.3rem); }
   #asistente .req-form .enviar p { color: var(--bone-2); font-size: .95rem; }
   @media (max-width: 640px) {
     .halo::before { inset: -14px -12px; filter: blur(14px); border-radius: 18px; }
@@ -439,17 +444,37 @@
             <label>WhatsApp
               <input name="telefono" type="tel" required minlength="7" maxlength="30" autocomplete="tel" placeholder="0414 123 4567">
             </label>
-            <label class="full">¿Qué mueble necesitas?
-              <textarea name="mueble" rows="3" required minlength="3" maxlength="1000" placeholder="Ej.: un closet de dos puertas con gavetas para el cuarto principal"></textarea>
+            <label>Tipo de mueble
+              <select name="tipo_mueble" required>
+                <option value="" disabled selected>Elige una opción</option>
+                <option>Cocina</option><option>Clóset</option><option>Mueble de TV</option>
+                <option>Puerta</option><option>Mesa</option><option>Cama o cabecero</option>
+                <option>Wall panel</option><option>Pisos o laminados</option><option>Otro</option>
+              </select>
             </label>
-            <label>Medidas <small>(aproximadas, si las tienes)</small>
-              <input name="medidas" maxlength="200" placeholder="2,40 m de ancho x 2 m de alto">
+            <label>¿Para cuándo lo necesitas? <small>(opcional)</small>
+              <input name="fecha_deseada" type="date">
             </label>
+            <label class="full">Cuéntanos cómo lo quieres
+              <textarea name="mueble" rows="3" required minlength="3" maxlength="1000" placeholder="Ej.: un clóset de dos puertas con gavetas para el cuarto principal"></textarea>
+            </label>
+            <fieldset class="full medidas">
+              <legend>Medidas en cm <small>(aproximadas, si las tienes)</small></legend>
+              <label>Ancho <input name="ancho_cm" type="number" inputmode="decimal" min="1" max="2000" step="any" placeholder="240"></label>
+              <label>Alto <input name="alto_cm" type="number" inputmode="decimal" min="1" max="2000" step="any" placeholder="200"></label>
+              <label>Fondo <input name="fondo_cm" type="number" inputmode="decimal" min="1" max="2000" step="any" placeholder="60"></label>
+            </fieldset>
             <label>Madera o acabado <small>(opcional)</small>
               <input name="material" maxlength="100" placeholder="Cedro, MDF lacado… o lo que nos recomiendes">
             </label>
             <label>Zona <small>(opcional)</small>
-              <input name="zona" maxlength="100" placeholder="Chacao, El Hatillo…">
+              <select name="zona">
+                <option value="">Elige una zona</option>
+                <option>Caracas</option><option>Los Teques</option><option>Altos Mirandinos</option><option>Otra</option>
+              </select>
+            </label>
+            <label>Urbanización o sector <small>(opcional)</small>
+              <input name="zona_detalle" maxlength="100" placeholder="Chacao, San Antonio…">
             </label>
             <label>Email <small>(opcional)</small>
               <input name="email" type="email" maxlength="190" autocomplete="email" placeholder="tu@correo.com">
@@ -693,8 +718,12 @@
 
   // --- Formulario «Pide tu presupuesto» ---
   const formSolicitud = $("#form-solicitud");
-  const CAMPOS = { nombre: "Nombre", telefono: "WhatsApp", mueble: "¿Qué mueble necesitas?", medidas: "Medidas",
-                   material: "Madera o acabado", zona: "Zona", email: "Email" };
+  const CAMPOS = { nombre: "Nombre", telefono: "WhatsApp", tipo_mueble: "Tipo de mueble",
+                   mueble: "Cuéntanos cómo lo quieres", ancho_cm: "Ancho", alto_cm: "Alto", fondo_cm: "Fondo",
+                   material: "Madera o acabado", zona: "Zona", zona_detalle: "Urbanización o sector",
+                   fecha_deseada: "¿Para cuándo lo necesitas?", email: "Email" };
+  const fechaMin = formSolicitud.querySelector('[name="fecha_deseada"]');
+  fechaMin.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   formSolicitud.addEventListener("submit", async (e) => {
     e.preventDefault();
     const caja = $("#resultado-solicitud");

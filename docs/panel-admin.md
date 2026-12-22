@@ -177,12 +177,31 @@ pytest -q
 
 ## Despliegue en el VPS
 
-Los pasos son los de la guía original (puntos 6, 7 y 8); aquí solo lo que cambia o hay que tener en cuenta.
+**Forma rápida.** `scripts/preparar_vps.sh` hace los pasos 1, 3, 5 (salvo crear el admin) y 7 en un Ubuntu 24.04 vacío:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rosegold8/carpentry-ai-assistant/main/scripts/preparar_vps.sh -o preparar.sh
+sudo bash preparar.sh midominio.com
+```
+
+Pide la clave de Groq y al final muestra los tres secretos para el entorno **production** de GitHub. Con los
+secretos puestos y el DNS (`@` y `www`) apuntando a la IP, vuelve a ejecutar el último *CI/CD* de `main` y la web
+queda publicada. Después, en el VPS, crea el usuario del panel:
+
+```bash
+sudo -iu deploy
+cd /opt/carpinteria
+docker compose -f docker-compose.prod.yml exec app python -m scripts.crear_admin --email tu-correo@example.com --nombre "Tu nombre"
+```
+
+Drive (paso 4) puede esperar: la web y el panel funcionan sin él, solo faltan los archivos y la copia externa.
+
+**Paso a paso manual** (referencia):
 
 1. **Servidor.** Hetzner CX23 con Ubuntu 24.04, firewall de Hetzner con 22, 80, 443 TCP y 443 UDP, usuario
    `deploy` sin acceso de `root` por SSH, Docker, `fail2ban`, `unattended-upgrades` y el plugin `docker rollout`.
-2. **Dominio.** Registro DNS `A` hacia la IP del VPS y cambia `carpinteria.tudominio.com` en
-   `deploy/Caddyfile` y `ADMIN_HOST` en el `.env` del VPS.
+2. **Dominio.** Registros DNS `A` de `@` y `www` hacia la IP del VPS y `ADMIN_HOST` en el `.env` del VPS
+   (el `Caddyfile` lo toma de ahí).
 3. **Secretos** en `/opt/carpinteria/secrets/` (`chmod 700`), cinco contraseñas de la BD:
 
    ```bash
@@ -235,7 +254,7 @@ Los pasos son los de la guía original (puntos 6, 7 y 8); aquí solo lo que camb
    Cada noche: volcado comprimido, 14 días en el VPS y copia en Drive/*Copias BD* (30 días).
 8. **GitHub** (`rosegold8/carpentry-ai-assistant` → Settings → Secrets and variables → Actions): `VPS_HOST`,
    `VPS_SSH_KEY` (clave solo para desplegar) y `VPS_SSH_FINGERPRINT`. Crea el entorno **production** si quieres
-   aprobar cada despliegue. En el VPS, `docker login ghcr.io` con un token de solo `read:packages`.
+   aprobar cada despliegue. El propio despliegue inicia sesión en GHCR con un token temporal.
 
 A partir de ahí, cada push a `main`: pruebas con MariaDB real → imagen en GHCR → migración con `carp_migra` →
 `docker rollout` (sin cortes) → recarga de Caddy → comprobación de `/salud`. Para volver atrás:
