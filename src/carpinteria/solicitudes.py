@@ -7,6 +7,7 @@ en el panel /admin como borrador y el taller pone el precio y lo envía por What
 import time
 from collections import defaultdict, deque
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
@@ -27,24 +28,38 @@ MAX_POR_HORA = 5
 _envios: dict[str, deque] = defaultdict(deque)
 
 
+TIPOS_MUEBLE = ("Cocina", "Clóset", "Mueble de TV", "Puerta", "Mesa", "Cama o cabecero",
+                "Wall panel", "Pisos o laminados", "Otro")
+ZONAS = ("Caracas", "Los Teques", "Altos Mirandinos", "Otra")
+HORARIO = "lunes a sábado de 8:00 a 18:00"
+CORREO_NEGOCIO = "decojerry21@gmail.com"
+
+
 class Solicitud(BaseModel):
     nombre: str = Field(..., min_length=2, max_length=150)
     telefono: str = Field(..., min_length=7, max_length=30, description="WhatsApp del cliente")
     email: str | None = Field(None, max_length=190)
-    zona: str | None = Field(None, max_length=100, examples=["Chacao"])
+    tipo_mueble: Literal[TIPOS_MUEBLE] | None = Field(None, description="Tipo de mueble (lista)")
+    zona: Literal[ZONAS] | None = Field(None, description="Zona de la obra (lista)")
+    zona_detalle: str | None = Field(None, max_length=100, examples=["Chacao"])
     mueble: str = Field(..., min_length=3, max_length=1000,
                         examples=["Un closet de 2 puertas con gavetas para el cuarto principal"])
     medidas: str | None = Field(None, max_length=200, examples=["2,40 m de ancho x 2 m de alto"])
+    ancho_cm: float | None = Field(None, gt=0, le=2000)
+    alto_cm: float | None = Field(None, gt=0, le=2000)
+    fondo_cm: float | None = Field(None, gt=0, le=2000)
     material: str | None = Field(None, max_length=100, examples=["Cedro o lo que me recomienden"])
+    fecha_deseada: date | None = Field(None, description="Para cuándo lo necesita el cliente")
     # Campo trampa: invisible para personas. Si llega con texto, es un bot.
     empresa: str | None = Field(None, max_length=200)
 
-    @field_validator("nombre", "telefono", "zona", "mueble", "medidas", "material", mode="before")
+    @field_validator("nombre", "telefono", "zona_detalle", "mueble", "medidas", "material", mode="before")
     @classmethod
     def _limpiar(cls, valor):
         return valor.strip() if isinstance(valor, str) else valor
 
-    @field_validator("email", "zona", "medidas", "material", mode="before")
+    @field_validator("email", "tipo_mueble", "zona", "zona_detalle", "medidas", "material",
+                     "ancho_cm", "alto_cm", "fondo_cm", "fecha_deseada", mode="before")
     @classmethod
     def _vacio_es_none(cls, valor):
         return None if isinstance(valor, str) and not valor.strip() else valor
@@ -55,6 +70,13 @@ class Solicitud(BaseModel):
         if valor is not None and not repo.EMAIL.match(valor.strip()):
             raise ValueError("Email no válido")
         return valor.strip() if valor else None
+
+    @field_validator("fecha_deseada")
+    @classmethod
+    def _fecha(cls, valor: date | None) -> date | None:
+        if valor is not None and valor < date.today():
+            raise ValueError("La fecha no puede ser anterior a hoy")
+        return valor
 
     @field_validator("telefono")
     @classmethod
@@ -70,14 +92,32 @@ class SolicitudRecibida(BaseModel):
     mensaje: str
 
 
+def _cm(valor: float) -> str:
+    return f"{valor:g}".replace(".", ",")
+
+
+def zona_texto(datos: Solicitud) -> str | None:
+    partes = [p for p in (datos.zona, datos.zona_detalle) if p]
+    return " · ".join(partes)[:100] or None
+
+
 def texto_solicitud(datos: Solicitud) -> str:
-    lineas = [f"Mueble: {datos.mueble}"]
+    lineas = []
+    if datos.tipo_mueble:
+        lineas.append(f"Tipo: {datos.tipo_mueble}")
+    lineas.append(f"Mueble: {datos.mueble}")
+    dims = [(n, v) for n, v in (("ancho", datos.ancho_cm), ("alto", datos.alto_cm),
+                                ("fondo", datos.fondo_cm)) if v]
+    if dims:
+        lineas.append("Medidas: " + " × ".join(f"{_cm(v)} cm {n}" for n, v in dims))
     if datos.medidas:
-        lineas.append(f"Medidas: {datos.medidas}")
+        lineas.append(f"Medidas (texto): {datos.medidas}")
     if datos.material:
         lineas.append(f"Material: {datos.material}")
-    if datos.zona:
-        lineas.append(f"Zona: {datos.zona}")
+    if zona := zona_texto(datos):
+        lineas.append(f"Zona: {zona}")
+    if datos.fecha_deseada:
+        lineas.append(f"Lo necesita para: {datos.fecha_deseada:%d/%m/%Y}")
     lineas.append(f"Enviada desde la web el {date.today():%d/%m/%Y}.")
     return "\n".join(lineas)
 
@@ -99,8 +139,8 @@ def _cliente(db, datos: Solicitud) -> m.Cliente:
         cambios = {}
         if datos.email and not cliente.email:
             cambios["email"] = datos.email
-        if datos.zona and not cliente.ciudad:
-            cambios["ciudad"] = datos.zona
+        if zona_texto(datos) and not cliente.ciudad:
+            cambios["ciudad"] = zona_texto(datos)
         if cambios:
             for campo, valor in cambios.items():
                 setattr(cliente, campo, valor)
@@ -108,7 +148,7 @@ def _cliente(db, datos: Solicitud) -> m.Cliente:
         return cliente
     return repo.guardar(db, RECURSOS["clientes"], None, {
         "nombre": datos.nombre, "telefono": datos.telefono,
-        "email": datos.email, "ciudad": datos.zona,
+        "email": datos.email, "ciudad": zona_texto(datos),
         "notas": "Cliente creado desde el formulario de la web.",
     })
 
@@ -134,5 +174,6 @@ def crear_solicitud(datos: Solicitud, request: Request, db=Depends(get_db)):
     return {
         "numero": presupuesto.numero,
         "mensaje": (f"¡Gracias, {datos.nombre.split()[0]}! Recibimos tu solicitud {presupuesto.numero}. "
-                    "Te escribiremos por WhatsApp con el presupuesto."),
+                    f"Te escribiremos por WhatsApp con el presupuesto, de {HORARIO}. "
+                    f"Si prefieres, también puedes escribirnos a {CORREO_NEGOCIO}."),
     }
