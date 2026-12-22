@@ -65,6 +65,7 @@ jobs:
     needs: imagen
     runs-on: ubuntu-latest
     environment: production
+    permissions: { contents: read, packages: read }
     concurrency: produccion          # nunca dos despliegues a la vez
     steps:
       # Mientras no haya VPS (faltan los secretos VPS_*), el despliegue se salta en vez de fallar,
@@ -97,7 +98,11 @@ jobs:
       - name: Migrar y desplegar sin cortes
         if: steps.vps.outputs.listo == 'true'
         uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # caduca al terminar este trabajo
+          GHCR_USER: ${{ github.actor }}
         with:
+          envs: GHCR_TOKEN,GHCR_USER
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
@@ -108,9 +113,13 @@ jobs:
             chmod 700 backup_bd.sh
             export APP_TAG=${{ github.sha }}
             C="docker compose -f docker-compose.prod.yml"
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            trap 'docker logout ghcr.io' EXIT
             $C pull app
             $C run --rm -e DB_USER=carp_migra -e DB_PASSWORD="$(cat secrets/db_migra_password.txt)" app alembic upgrade head
             docker rollout -f docker-compose.prod.yml app
+            sed -i '/^APP_TAG=/d' .env && echo "APP_TAG=$APP_TAG" >> .env   # la usa la copia nocturna
+            $C up -d caddy
             $C exec -T caddy caddy reload --config /etc/caddy/Caddyfile
             docker image prune -f
-            curl -fsS "https://$(awk '/^[a-z0-9.-]+ *\{/{print $1; exit}' Caddyfile)/salud"
+            curl -fsS --retry 10 --retry-delay 6 --retry-all-errors "https://$(sed -n 's/^ADMIN_HOST=//p' .env)/salud"

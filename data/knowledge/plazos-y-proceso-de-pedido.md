@@ -21,7 +21,7 @@ acabado. No empezamos a fabricar hasta que lo apruebas por escrito.
 
 ## Paso 3: anticipo e inicio
 
-El trabajo comienza cuando se aprueba el boceto y se abona el anticipo del 50 %. El resto se paga en la
+El trabajo comienza cuando se aprueba el boceto y se abona el anticipo del 60 %. El resto se paga en la
 entrega, una vez que has revisado el mueble.
 
 Formas de pago aceptadas: efectivo, transferencia bancaria y tarjeta de débito o crédito en el taller.

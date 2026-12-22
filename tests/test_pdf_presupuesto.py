@@ -10,7 +10,8 @@ from carpinteria.admin import modelos as m
 from carpinteria.api import app
 
 SOLICITUD = {"nombre": "María Pérez", "telefono": "0414-123.45.67", "mueble": "Un closet de dos puertas",
-             "medidas": "2,40 x 2 m", "material": "Cedro", "zona": "Chacao", "email": ""}
+             "medidas": "2,40 x 2 m", "material": "Cedro", "zona": "Caracas",
+             "zona_detalle": "Chacao", "email": ""}
 
 
 def _presupuesto_con_lineas(nav, db, lineas):
